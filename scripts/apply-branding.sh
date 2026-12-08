@@ -220,6 +220,55 @@ else:
     )
 print("[trow] limited packaged Android UI locales to en-US and id")
 TROW_LOCALES
+python3 - <<'TROW_GLASS' || exit 1
+from pathlib import Path
+
+def replace_once(path_text: str, old: str, new: str) -> None:
+    path = Path(path_text)
+    if not path.is_file():
+        raise SystemExit(f"[trow] missing glass UI resource: {path}")
+    source = path.read_text(encoding="utf-8")
+    if new in source:
+        return  # Already patched: keep the branding overlay repeatable.
+    count = source.count(old)
+    if count != 1:
+        raise SystemExit(
+            f"[trow] expected one glass UI anchor in {path}; found {count}"
+        )
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+
+replace_once(
+    "components/browser_ui/widget/android/java/res/color/toolbar_text_box_bg_color.xml",
+    '<item android:color="?attr/colorSurfaceContainerHigh"/>',
+    '<item android:color="#D9E9EFF7"/>',
+)
+replace_once(
+    "components/browser_ui/widget/android/java/res/color-night/toolbar_text_box_bg_color.xml",
+    '<item android:color="?attr/colorSurfaceContainerHighest"/>',
+    '<item android:color="#CC1C222B"/>',
+)
+
+background_old = (
+    '<solid android:color="@color/toolbar_text_box_bg_color"/>\\n'
+    '    <size'
+)
+background_new = (
+    '<solid android:color="@color/toolbar_text_box_bg_color"/>\\n'
+    '    <stroke android:width="1dp" android:color="?attr/colorOutlineVariant"/>\\n'
+    '    <size'
+)
+replace_once(
+    "components/browser_ui/widget/android/java/res/drawable/modern_toolbar_text_box_background.xml",
+    background_old,
+    background_new,
+)
+replace_once(
+    "components/browser_ui/widget/android/java/res/drawable/modern_toolbar_input_field_background.xml",
+    background_old,
+    background_new,
+)
+print("[trow] applied low-overdraw liquid-glass omnibox surface")
+TROW_GLASS
 python3 - <<'TROW_VERIFY' || exit 1
 from pathlib import Path
 import hashlib
