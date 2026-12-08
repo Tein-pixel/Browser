@@ -29,6 +29,7 @@ BUILD_SCRIPT="$ROOT_DIR/scripts/build-trow.sh"
 grep -Fq 'trap cleanup_signing_material EXIT' "$BUILD_SCRIPT" || fail "signing cleanup trap is missing"
 grep -Fq 'native-code:' "$BUILD_SCRIPT" || fail "APK ABI verification is missing"
 grep -Fq 'apksigner' "$BUILD_SCRIPT" || fail "APK signature verification is missing"
+grep -Fq 'jarsigner' "$BUILD_SCRIPT" || fail "App Bundle signature verification is missing"
 
 bash "$ROOT_DIR/scripts/test-branding.sh"
 
