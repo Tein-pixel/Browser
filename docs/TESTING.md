@@ -17,6 +17,12 @@ been checked and installation has been tested on that API level.
 - [ ] Install over a prior Trow build preserves data as intended.
 - [ ] Uninstall removes Trow-owned app data as expected.
 
+## Launcher icon
+- [ ] Confirm the standard launcher icon uses the supplied Trow artwork.
+- [ ] Confirm adaptive icon masks do not crop or distort the artwork.
+- [ ] Verify the installed icon at each relevant launcher density.
+- [ ] Check Android themed monochrome icons separately; the automated PNG overlay does not validate that resource.
+
 ## Core browsing
 - [ ] HTTP and HTTPS navigation.
 - [ ] Address/search bar handles URLs, search terms, and malformed input.

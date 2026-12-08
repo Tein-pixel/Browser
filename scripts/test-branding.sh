@@ -16,9 +16,28 @@ mkdir -p "$PROJECT_DIR/scripts" "$PROJECT_DIR/branding" "$ENGINE_DIR/res" \
   "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color-night" \
   "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/drawable"
 
+for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  mkdir -p "$ENGINE_DIR/chromium/src/chrome/android/java/res_titanium_base/mipmap-$density"
+done
+
 cp "$ROOT_DIR/scripts/apply-branding.sh" "$PROJECT_DIR/scripts/apply-branding.sh"
 cp "$ROOT_DIR/branding/icon.svg" "$PROJECT_DIR/branding/icon.svg"
+cp "$ROOT_DIR/branding/trow-logo.webp.b64" "$PROJECT_DIR/branding/trow-logo.webp.b64"
 printf 'fake extension bytes for test only\n' > "$CRX_FILE"
+
+for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  case "$density" in
+    mdpi) pixels=48 ;;
+    hdpi) pixels=72 ;;
+    xhdpi) pixels=96 ;;
+    xxhdpi) pixels=144 ;;
+    xxxhdpi) pixels=192 ;;
+  esac
+  icon_dir="$ENGINE_DIR/chromium/src/chrome/android/java/res_titanium_base/mipmap-$density"
+  convert -size "${pixels}x${pixels}" xc:red "$icon_dir/app_icon.png"
+  convert -size "${pixels}x${pixels}" xc:red "$icon_dir/layered_app_icon.png"
+  convert -size "${pixels}x${pixels}" xc:red "$icon_dir/layered_app_icon_background.png"
+done
 CRX_SHA256="$(sha256sum "$CRX_FILE" | awk '{print $1}')"
 
 cat > "$PROJECT_DIR/engine.lock" <<EOF
@@ -149,6 +168,9 @@ if grep -Fq 'armeabi-v7a' "$ENGINE_DIR/build.sh"; then
   exit 1
 fi
 cmp "$PROJECT_DIR/branding/icon.svg" "$ENGINE_DIR/res/icon.svg"
+base64 --decode "$PROJECT_DIR/branding/trow-logo.webp.b64" | cmp - "$ENGINE_DIR/res/trow-logo.webp"
+[[ "$(sha256sum "$ENGINE_DIR/res/trow-logo.webp" | awk '{print $1}')" == "ea40f4159da1022b059499a540f970238d410ac8f0a552518aa72d943ea61263" ]]
+[[ "$(identify -format "%wx%h" "$ENGINE_DIR/res/trow-logo.webp")" == "256x256" ]]
 
 # The branding overlay must be safe to reapply.
 bash "$PROJECT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
@@ -158,7 +180,7 @@ bash "$PROJECT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 # Exercise the manifest rename and the pinned extension checksum.
 (
   cd "$ENGINE_DIR/chromium/src"
-  bash "$ENGINE_DIR/patch.sh"
+  SCRIPT_DIR="$ENGINE_DIR" bash "$ENGINE_DIR/patch.sh"
 )
 grep -Fq 'platform_pak_locales = [ "en-US", "id" ]' \
   "$ENGINE_DIR/chromium/src/build/config/locales.gni"
@@ -166,6 +188,21 @@ grep -Fq '#D9E9EFF7' \
   "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color/toolbar_text_box_bg_color.xml"
 grep -Fq '#CC1C222B' \
   "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color-night/toolbar_text_box_bg_color.xml"
+for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  case "$density" in
+    mdpi) pixels=48 ;;
+    hdpi) pixels=72 ;;
+    xhdpi) pixels=96 ;;
+    xxhdpi) pixels=144 ;;
+    xxxhdpi) pixels=192 ;;
+  esac
+  icon_dir="$ENGINE_DIR/chromium/src/chrome/android/java/res_titanium_base/mipmap-$density"
+  [[ "$(identify -format "%wx%h" "$icon_dir/app_icon.png")" == "${pixels}x${pixels}" ]]
+  [[ "$(identify -format "%wx%h" "$icon_dir/layered_app_icon.png")" == "${pixels}x${pixels}" ]]
+  [[ "$(identify -format "%[pixel:p{0,0}]" "$icon_dir/layered_app_icon_background.png")" == "srgb(0,0,0)" ]]
+  [[ "$(identify -format "%[pixel:p{0,0}]" "$icon_dir/app_icon.png")" != "srgb(255,0,0)" ]]
+done
+grep -Fq 'TROW_ICON' "$ENGINE_DIR/patch.sh"
 for drawable in modern_toolbar_text_box_background.xml modern_toolbar_input_field_background.xml; do
   grep -Fq 'android:color="?attr/colorOutlineVariant"' \
     "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/drawable/$drawable"

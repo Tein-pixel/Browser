@@ -51,6 +51,12 @@ grep -Fq "checkout_pgo_profiles" "$ENGINE_DIR/.gclient" || {
 }
 
 install -m 0644 "$ROOT_DIR/branding/icon.svg" "$ENGINE_DIR/res/icon.svg"
+install -m 0644 "$ROOT_DIR/branding/trow-logo.webp.b64" "$ENGINE_DIR/res/trow-logo.webp.b64"
+base64 --decode "$ENGINE_DIR/res/trow-logo.webp.b64" > "$ENGINE_DIR/res/trow-logo.webp"
+[[ "$(sha256sum "$ENGINE_DIR/res/trow-logo.webp" | awk '{print $1}')" == "ea40f4159da1022b059499a540f970238d410ac8f0a552518aa72d943ea61263" ]] || {
+  echo "[trow] launcher artwork checksum mismatch" >&2
+  exit 1
+}
 
 # Pin the helper extension download rather than following a mutable latest URL.
 python3 - "$ENGINE_DIR/.gclient" "$TITANIUM_EXTENSION_VERSION" <<'PY'
@@ -290,6 +296,42 @@ if actual != expected:
     raise SystemExit(f"[trow] extension checksum mismatch: expected {expected}, got {actual}")
 print("[trow] verified pinned Titanium extension artifact")
 TROW_VERIFY
+python3 - <<'TROW_ICON' || exit 1
+from pathlib import Path
+import os
+import subprocess
+
+source = Path(os.environ["SCRIPT_DIR"]) / "res" / "trow-logo.webp"
+root = Path("chrome/android/java/res_titanium_base")
+if not source.is_file():
+    raise SystemExit(f"[trow] missing launcher artwork: {source}")
+if not root.is_dir():
+    raise SystemExit(f"[trow] missing Titanium launcher resource root: {root}")
+dimensions = subprocess.check_output(["identify", "-format", "%wx%h", str(source)], text=True).strip()
+if dimensions != "256x256":
+    raise SystemExit(f"[trow] launcher master must be 256x256, got {dimensions}")
+pngs = sorted(root.rglob("*.png"))
+if not any(path.name == "app_icon.png" for path in pngs):
+    raise SystemExit(f"[trow] no standard app_icon.png found under {root}")
+updated = 0
+for target in pngs:
+    size = subprocess.check_output(["identify", "-format", "%wx%h", str(target)], text=True).strip()
+    width, height = (int(part) for part in size.split("x", 1))
+    if width <= 0 or height <= 0:
+        raise SystemExit(f"[trow] invalid launcher resource dimensions: {target}")
+    if "background" in target.stem:
+        command = ["convert", "-size", f"{width}x{height}", "xc:#000000", "-strip", str(target)]
+    else:
+        command = ["convert", str(source), "-filter", "Lanczos", "-resize", f"{width}x{height}!", "-strip", str(target)]
+    subprocess.run(command, check=True)
+    actual = subprocess.check_output(["identify", "-format", "%wx%h", str(target)], text=True).strip()
+    if actual != f"{width}x{height}":
+        raise SystemExit(f"[trow] launcher resource resize mismatch: {target}")
+    updated += 1
+if updated == 0:
+    raise SystemExit("[trow] no launcher PNG resources were updated")
+print(f"[trow] applied supplied artwork to {updated} launcher PNG resources")
+TROW_ICON
 # TROW_BRANDING_PATCH_END
 TROW_PATCH
 fi

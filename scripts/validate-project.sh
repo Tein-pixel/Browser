@@ -19,6 +19,11 @@ fail() {
 [[ "$TROW_PACKAGE_ID" == "com.browser.trow" ]] || fail "unexpected application ID"
 [[ "$TROW_APP_NAME" == "Trow" ]] || fail "unexpected app label"
 [[ "$VANADIUM_TAG" == "$CHROMIUM_VERSION.0" ]] || fail "Vanadium and Chromium version pins disagree"
+[[ -s "$ROOT_DIR/branding/trow-logo.webp.b64" ]] || fail "launcher artwork source is missing"
+[[ "$(base64 --decode "$ROOT_DIR/branding/trow-logo.webp.b64" | sha256sum | awk '{print $1}')" == "ea40f4159da1022b059499a540f970238d410ac8f0a552518aa72d943ea61263" ]] || fail "launcher artwork checksum mismatch"
+command -v convert >/dev/null 2>&1 || fail "ImageMagick convert is required for launcher icon tests"
+command -v identify >/dev/null 2>&1 || fail "ImageMagick identify is required for launcher icon tests"
+[[ "$(base64 --decode "$ROOT_DIR/branding/trow-logo.webp.b64" | identify -format "%wx%h" -)" == "256x256" ]] || fail "launcher artwork must be 256x256"
 
 for script in "$ROOT_DIR"/scripts/*.sh; do
   [[ -f "$script" ]] || continue

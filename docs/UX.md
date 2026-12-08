@@ -1,7 +1,7 @@
 # Trow UI and motion specification
 
 **Profile:** understated liquid glass; Chromium-native interactions; performance-first.
-**Status:** first address/search-field treatment implemented in the build overlay; device visual acceptance is still pending.
+**Status:** the address/search-field tint/outline and supplied launcher artwork mapping are implemented in the build overlay; APK generation and device visual acceptance are still pending. This repository still does not contain a separate Trow-owned native browser UI or start page.
 
 ## Visual language
 
