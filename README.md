@@ -37,7 +37,7 @@ The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successfu
 ## Project quality controls
 
 - Lightweight regression tests run on every push and pull request.
-- A daily workflow checks whether the pinned Chromium/Titanium or helper-extension release is out of date.
+- A daily workflow checks pinned Titanium, official Chromium Android Stable, and helper-extension releases.
 - Build scripts verify source pins, package ID, app label, engine version, both ABI outputs, and the helper-extension checksum.
 - See [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
