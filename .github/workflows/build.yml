@@ -35,7 +35,7 @@ jobs:
         env:
           LOCAL_TEST_JKS: ${{ secrets.LOCAL_TEST_JKS }}
           STORE_TEST_JKS: ${{ secrets.STORE_TEST_JKS }}
-        run: ./scripts/build-trow.sh
+        run: bash scripts/build-trow.sh
 
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
