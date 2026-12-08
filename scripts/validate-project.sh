@@ -36,6 +36,7 @@ grep -Fq 'native-code:' "$BUILD_SCRIPT" || fail "APK ABI verification is missing
 grep -Fq 'apksigner' "$BUILD_SCRIPT" || fail "APK signature verification is missing"
 grep -Fq 'jarsigner' "$BUILD_SCRIPT" || fail "App Bundle signature verification is missing"
 grep -Fq '"chrome_pgo_phase": "2"' "$ROOT_DIR/scripts/apply-branding.sh" || fail "ARM64 PGO profile is not enabled"
+grep -Fq '"use_thin_lto": "true"' "$ROOT_DIR/scripts/apply-branding.sh" || fail "ThinLTO required by the ARM64 CFI profile is not enabled"
 grep -Fq '"generate_linker_map": "false"' "$ROOT_DIR/scripts/apply-branding.sh" || fail "temporary linker-map generation is not disabled"
 grep -Fq 'checkout_pgo_profiles' "$ROOT_DIR/scripts/apply-branding.sh" || fail "Chromium PGO profile checkout is not enabled"
 [[ -f "$ROOT_DIR/scripts/report-artifacts.sh" ]] || fail "artifact report script is missing"

@@ -25,11 +25,16 @@ text = path.read_text(encoding="utf-8")
 settings = {
     "chrome_public_manifest_package": f'"{package_id}"',
     "target_cpu": '"arm64"',
+    "is_official_build": "true",
+    "is_debug": "false",
+    "is_component_build": "false",
+    "is_java_debug": "false",
     "symbol_level": "0",
     "blink_symbol_level": "0",
     "v8_symbol_level": "0",
     "is_cfi": "true",
     "use_cfi_cast": "true",
+    "use_thin_lto": "true",
     "chrome_pgo_phase": "2",
     "generate_linker_map": "false",
 }

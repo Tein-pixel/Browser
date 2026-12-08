@@ -23,6 +23,7 @@
 - [ ] Validate navigation, tabs, back/forward, reload, and downloads.
 - [ ] Validate bookmarks, history, permissions, private tabs, and data clearing.
 - [x] Add a guarded build-overlay fix for extension popup theme inheritance and the initial white-frame flash (runtime acceptance still pending).
+- [x] Make the ARM64 CFI profile explicit and pair CFI with ThinLTO as in Chromium Android CFI release configuration (GN generation/runtime verification still pending).
 - [ ] Validate Chrome Web Store installation and extension lifecycle.
 - [ ] Validate Manifest V3 service workers, declarativeNetRequest, storage, scripting, and popup flows.
 - [ ] Test legacy Manifest V2 CRX compatibility separately and document its limitations.
