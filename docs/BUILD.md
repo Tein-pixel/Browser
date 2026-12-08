@@ -61,6 +61,10 @@ time. Subsequent builds can reuse the generated source/build tree in
    with sufficient resources is configured.
 5. Download the `trow-apks` artifact from the completed workflow run.
 
+The bundled helper extension is pinned to v0.0.1 and its SHA-256 digest is
+checked during the build. To update it, change the version and digest in
+engine.lock and rerun the extension test checklist.
+
 The signing key must remain the same between updates. Changing it will prevent
 Android from installing the new APK over an existing Trow installation.
 
