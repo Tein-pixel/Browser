@@ -26,7 +26,7 @@ jobs:
     timeout-minutes: 360
     steps:
       - name: Check out Trow
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -41,7 +41,7 @@ jobs:
         run: bash scripts/build-trow.sh
 
       - name: Upload APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: trow-apks
           path: .build/engine/chromium/src/out/release/*.apk
