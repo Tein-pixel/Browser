@@ -10,6 +10,37 @@ BUILD_DIR="${TROW_BUILD_DIR:-$ROOT_DIR/.build}"
 ENGINE_DIR="$BUILD_DIR/engine"
 mkdir -p "$BUILD_DIR"
 
+# Chromium's supported Android build host is Linux x86-64. Fail early before
+# downloading the very large Chromium checkout when the runner is undersized.
+if [[ "$(uname -s)" != "Linux" || "$(uname -m)" != "x86_64" ]]; then
+  echo "[trow] Chromium Android builds require an x86-64 Linux host." >&2
+  exit 2
+fi
+if [[ "$ROOT_DIR" == *" "* || "$BUILD_DIR" == *" "* ]]; then
+  echo "[trow] Build paths must not contain spaces." >&2
+  exit 2
+fi
+MIN_RAM_GB="${TROW_MIN_RAM_GB:-8}"
+MIN_FREE_GB="${TROW_MIN_FREE_GB:-100}"
+if [[ ! -r /proc/meminfo ]]; then
+  echo "[trow] Cannot read /proc/meminfo to verify build memory." >&2
+  exit 2
+fi
+TOTAL_RAM_KB="$(awk '/^MemTotal:/ { print $2; exit }' /proc/meminfo)"
+if [[ -z "$TOTAL_RAM_KB" || "$TOTAL_RAM_KB" -lt $((MIN_RAM_GB * 1024 * 1024)) ]]; then
+  echo "[trow] At least ${MIN_RAM_GB} GiB RAM is required; detected ${TOTAL_RAM_KB:-unknown} kB." >&2
+  exit 2
+fi
+AVAILABLE_GB="$(df -BG --output=avail "$BUILD_DIR" | tail -n 1 | tr -dc '0-9')"
+if [[ -z "$AVAILABLE_GB" || "$AVAILABLE_GB" -lt "$MIN_FREE_GB" ]]; then
+  echo "[trow] At least ${MIN_FREE_GB} GiB free disk space is required at $BUILD_DIR; detected ${AVAILABLE_GB:-unknown} GiB." >&2
+  exit 2
+fi
+if [[ -z "${LOCAL_TEST_JKS:-}" || -z "${STORE_TEST_JKS:-}" ]]; then
+  echo "Set LOCAL_TEST_JKS and STORE_TEST_JKS before the build. See docs/BUILD.md." >&2
+  exit 2
+fi
+
 if [[ ! -d "$ENGINE_DIR/.git" ]]; then
   echo "[trow] cloning pinned browser upstream"
   git clone --filter=blob:none "$UPSTREAM_REPO" "$ENGINE_DIR"
@@ -19,8 +50,16 @@ git -C "$ENGINE_DIR" fetch --depth 1 origin "$UPSTREAM_COMMIT"
 git -C "$ENGINE_DIR" checkout --detach --force "$UPSTREAM_COMMIT"
 git -C "$ENGINE_DIR" reset --hard "$UPSTREAM_COMMIT"
 
+git -C "$ENGINE_DIR" remote set-url origin "$UPSTREAM_REPO"
 git -C "$ENGINE_DIR" submodule sync --recursive
 git -C "$ENGINE_DIR" submodule update --init --recursive
+
+EXPECTED_VANADIUM_COMMIT="$(git -C "$ENGINE_DIR" ls-tree "$UPSTREAM_COMMIT" vanadium | awk '{print $3}')"
+if [[ "$EXPECTED_VANADIUM_COMMIT" != "$VANADIUM_COMMIT" ]]; then
+  echo "[trow] engine.lock Vanadium pin does not match the Titanium source gitlink." >&2
+  echo "[trow] expected $EXPECTED_VANADIUM_COMMIT, configured $VANADIUM_COMMIT" >&2
+  exit 1
+fi
 
 if [[ ! -d "$ENGINE_DIR/vanadium/.git" && ! -f "$ENGINE_DIR/vanadium/.git" ]]; then
   echo "[trow] Vanadium submodule was not initialized" >&2
@@ -40,11 +79,6 @@ ACTUAL_VANADIUM_TAG="$(git -C "$ENGINE_DIR/vanadium" describe --tags --exact-mat
 if [[ "$ACTUAL_VANADIUM_TAG" != "$VANADIUM_TAG" ]]; then
   echo "[trow] Vanadium tag mismatch: expected $VANADIUM_TAG, got $ACTUAL_VANADIUM_TAG" >&2
   exit 1
-fi
-
-if [[ -z "${LOCAL_TEST_JKS:-}" || -z "${STORE_TEST_JKS:-}" ]]; then
-  echo "Set LOCAL_TEST_JKS and STORE_TEST_JKS before building. See docs/BUILD.md." >&2
-  exit 2
 fi
 
 export TROW_EXTENSION_CRX="$ENGINE_DIR/extensions/dist/titanium.crx"
