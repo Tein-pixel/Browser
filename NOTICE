@@ -9,6 +9,12 @@ Titanium Browser for Android
 - License: GNU General Public License version 2
 - Copyright and contributor notices remain with the upstream source.
 
+Titanium Extension for Android
+- Source: https://github.com/jqssun/android-titanium-extension/tree/ae324ca7c199348f6c4c20bf15474097900b5b91
+- Release asset: v0.0.1 titanium.crx (SHA-256 recorded in engine.lock)
+- License: GNU General Public License version 2
+- Copyright and contributor notices remain with the upstream source.
+
 Vanadium
 - Source: https://github.com/GrapheneOS/Vanadium
 - License: GNU General Public License version 2
