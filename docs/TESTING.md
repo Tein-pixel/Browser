@@ -1,0 +1,50 @@
+# Trow test checklist
+
+Use at least one low-memory Android phone and one newer Android device. Record
+Android version, CPU ABI, RAM, free storage, Chromium version, and build SHA.
+
+## Install and startup
+- [ ] Fresh install succeeds.
+- [ ] App label is Trow.
+- [ ] Package ID is com.browser.trow.
+- [ ] Cold launch and warm launch complete without crash.
+- [ ] Install over a prior Trow build preserves data as intended.
+- [ ] Uninstall removes Trow-owned app data as expected.
+
+## Core browsing
+- [ ] HTTP and HTTPS navigation.
+- [ ] Address/search bar handles URLs, search terms, and malformed input.
+- [ ] Back, forward, reload, stop, and tab switching.
+- [ ] Multiple tabs survive background/foreground transitions.
+- [ ] Browser handles orientation changes and keyboard resize.
+- [ ] Downloads, file picker, uploads, and PDF links.
+- [ ] Audio/video playback and fullscreen.
+- [ ] External links and deep links.
+
+## Extensions
+- [ ] Open Chrome Web Store in its supported desktop layout.
+- [ ] Install a known-good extension.
+- [ ] Extension toolbar icon and popup work.
+- [ ] Extension can be disabled, re-enabled, updated, and removed.
+- [ ] Test one Manifest V2 extension and one Manifest V3 extension.
+- [ ] Check extension permissions and incognito behavior.
+- [ ] Verify browser startup and memory use with extensions disabled/enabled.
+
+## Privacy and security
+- [ ] Site permission prompts and persisted choices.
+- [ ] Camera, microphone, location, and notification permissions.
+- [ ] Private/incognito tabs do not leak into normal history.
+- [ ] Clear browsing data works.
+- [ ] Mixed content, unsafe downloads, and certificate errors behave safely.
+- [ ] No unexpected network requests or telemetry are introduced by Trow code.
+
+## Performance
+- [ ] Cold-start and warm-start time.
+- [ ] Scroll smoothness on long pages.
+- [ ] Memory after 1, 5, and 10 tabs.
+- [ ] Memory after installing and using extensions.
+- [ ] Battery use during 30 minutes of browsing.
+- [ ] Thermal behavior during video and multiple tabs.
+
+Record results and attach logs/screenshots to the release candidate. A test
+must not be marked as passed merely because the APK installed successfully.
