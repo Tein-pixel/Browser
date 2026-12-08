@@ -21,6 +21,7 @@ been checked and installation has been tested on that API level.
 - [ ] Verify an extension popup follows browser dark mode and does not flash white on first open.
 - [ ] Verify popup content, permissions, and touch behavior in light, dark, and incognito modes.
 - [ ] Verify popup remains usable after opening/closing multiple times.
+- [ ] Verify ARM64 CFI flags appear in generated compiler configuration and smoke-test startup without CFI violations.
 
 ## Launcher icon
 - [ ] Confirm the standard launcher icon uses the supplied Trow artwork.

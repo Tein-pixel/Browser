@@ -9,10 +9,12 @@
 - [ ] Verify package name, app label, signing, and supported APK ABI.
 
 ## Phase 0.5 — lightweight engine evaluation
-- [ ] Build an ARM64-only prototype against the public Aerium Chromium core without its private UI repository.
+- [ ] Build an ARM64-only prototype against the public Aerium Chromium core without its separate UI repository; first establish which core features work without the UI layer and what build inputs are inaccessible.
+- [ ] Compare Aerium extension behavior and Android 10 compatibility with Titanium before considering an engine migration; its 186.1 MB release is a benchmark reference, not a Trow build result.
 - [ ] Build the current Titanium prototype with only Indonesian and English UI locale resources; verify fallback for other system languages.
 - [ ] Verify the prototype package ID, Trow app label, original icon, install/update flow, and browser UI usability.
-- [ ] Verify Chrome Web Store, CRX install, extension toolbar, Manifest V3 service workers, and extension popup behavior.
+- [x] Add a guarded extension-popup patch for browser theme inheritance and the hardcoded white-frame flash (source regression test passes).
+- [ ] Verify Chrome Web Store, CRX install, extension toolbar, Manifest V3 service workers, and extension popup behavior on a real Android device.
 - [ ] Review the GPL-3.0-only obligations and update project licensing/notices before distributing any Aerium-derived binary.
 - [ ] Compare direct APK bytes, installed storage, and RAM against the same-version upstream on a real device.
 - [ ] Keep Titanium as the production engine until the prototype passes all release gates.

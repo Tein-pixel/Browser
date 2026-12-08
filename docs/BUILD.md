@@ -92,6 +92,8 @@ time. Subsequent builds can reuse the generated source/build tree in
    label (the default is `self-hosted`).
 5. Download the `trow-android-artifacts` artifact from the completed workflow run; it contains the signed ARM64 APK, App Bundle, and SHA-256 manifest.
 
+The ARM64 GN configuration enables Control Flow Integrity and cast checks. The source regression test validates the requested GN flags, but successful GN generation and inspection of generated compiler flags remain release gates.
+
 The bundled helper extension is pinned to v0.0.1 and its SHA-256 digest is
 checked during the build. To update it, change the version and digest in
 engine.lock and rerun the extension test checklist. The pinned source commit
