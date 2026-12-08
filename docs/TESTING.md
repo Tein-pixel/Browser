@@ -32,6 +32,11 @@ Android version, CPU ABI, RAM, free storage, Chromium version, and build SHA.
 - [ ] Verify browser startup and memory use with extensions disabled/enabled.
 - [ ] Verify extension install sources and permission prompts; reject unsigned or tampered artifacts where required by upstream.
 
+## Language and resources
+- [ ] Browser interface strings are available in Indonesian and English.
+- [ ] An unsupported Android system language falls back to English without blank labels or missing screens.
+- [ ] Website content and page translations remain unaffected by the reduced browser UI locale set.
+
 ## Privacy and security
 - [ ] Site permission prompts and persisted choices.
 - [ ] Camera, microphone, location, and notification permissions.
