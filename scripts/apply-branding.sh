@@ -112,7 +112,7 @@ replacements = [
     (
         "autoninja -C out/Default chrome_public_apk\n"
         "mv $(find out/Default/apks -name 'Chrome*.apk') out/tmp/$VERSION-armeabi-v7a.apk\n"
-        "sed -i 's/target_cpu = \\"arm\\"/target_cpu = \\"arm64\\"/' out/Default/args.gn\n"
+        "sed -i 's/target_cpu = \"arm\"/target_cpu = \"arm64\"/' out/Default/args.gn\n"
         "autoninja -C out/Default chrome_public_apk chrome_public_bundle",
         "# TROW_ARM64_ONLY_BUILD\n"
         "autoninja -C out/Default chrome_public_apk chrome_public_bundle",
