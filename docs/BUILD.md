@@ -18,6 +18,10 @@ A GitHub-hosted runner can be selected in the workflow, but it may not have
 enough free disk or memory for a full Chromium compilation. A self-hosted
 Linux runner with ample SSD space is the recommended repeatable build setup.
 
+## Build model
+
+This is a Chromium source build, not an Android Studio Gradle import. The wrapper invokes the upstream Chromium GN/Ninja build, which compiles the browser engine and Android APKs.
+
 ## Local build
 
 Create a persistent signing key and a text properties file. Keep both private.
