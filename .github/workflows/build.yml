@@ -1,0 +1,46 @@
+name: Trow Android Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Build runner: ubuntu-latest for a trial, self-hosted for a provisioned Linux machine"
+        required: true
+        type: choice
+        options:
+          - ubuntu-latest
+          - self-hosted
+        default: ubuntu-latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trow-android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Android APKs
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 360
+    steps:
+      - name: Check out Trow
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Build Trow
+        shell: bash
+        env:
+          LOCAL_TEST_JKS: ${{ secrets.LOCAL_TEST_JKS }}
+          STORE_TEST_JKS: ${{ secrets.STORE_TEST_JKS }}
+        run: ./scripts/build-trow.sh
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: trow-apks
+          path: .build/engine/chromium/src/out/release/*.apk
+          if-no-files-found: error
+          retention-days: 14
