@@ -14,9 +14,17 @@
 - Do not use the Redmi 9C or a low-memory laptop as the Chromium build host.
   Use the phone only for APK testing.
 
-A GitHub-hosted runner can be selected in the workflow, but it may not have
-enough free disk or memory for a full Chromium compilation. A self-hosted
-Linux runner with ample SSD space is the recommended repeatable build setup.
+The standard GitHub-hosted Linux runner for a public repository has 14 GB of
+SSD storage. That is not enough for Chromium's documented 100 GB free-space
+minimum, so the default hosted runner will stop at Trow's preflight check
+instead of starting a doomed download. A configured larger runner or a
+self-hosted Linux x86-64 machine is required for the full APK build. See
+[GitHub-hosted runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+and the [Chromium Android build requirements](https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md).
+
+For a repeatable local build, Trow recommends 32 GB RAM and 200 GB free SSD
+space. The script's default preflight minimum remains 8 GiB RAM and 100 GiB
+free space, matching Chromium's published floor.
 
 ## Build model
 
