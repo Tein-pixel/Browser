@@ -355,7 +355,7 @@ if white_background in source:
 elif themed_background not in source:
     raise SystemExit(f"[trow] extension popup window background was not patched in {path}")
 
-source = re.sub(r"(?m)^import android\\.graphics\\.Color;\\n", "", source)
+source = re.sub(r"(?m)^import android\.graphics\.Color;\n", "", source)
 required = (
     ".setSupportTheming(true)",
     "ThinWebViewConstraints constraints = new ThinWebViewConstraints();",
