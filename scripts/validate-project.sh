@@ -30,6 +30,9 @@ grep -Fq 'trap cleanup_signing_material EXIT' "$BUILD_SCRIPT" || fail "signing c
 grep -Fq 'native-code:' "$BUILD_SCRIPT" || fail "APK ABI verification is missing"
 grep -Fq 'apksigner' "$BUILD_SCRIPT" || fail "APK signature verification is missing"
 grep -Fq 'jarsigner' "$BUILD_SCRIPT" || fail "App Bundle signature verification is missing"
+grep -Fq 'chrome_pgo_phase = 2' "$ROOT_DIR/scripts/apply-branding.sh" || fail "ARM64 PGO profile is not enabled"
+grep -Fq 'generate_linker_map = false' "$ROOT_DIR/scripts/apply-branding.sh" || fail "temporary linker-map generation is not disabled"
+[[ -f "$ROOT_DIR/scripts/report-artifacts.sh" ]] || fail "artifact report script is missing"
 
 bash "$ROOT_DIR/scripts/test-branding.sh"
 
