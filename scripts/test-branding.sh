@@ -166,6 +166,18 @@ bash "$PROJECT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 
 grep -Fq 'chrome_public_manifest_package = "com.browser.trow"' "$ENGINE_DIR/args.gn"
 grep -Fq 'target_cpu = "arm64"' "$ENGINE_DIR/args.gn"
+
+# Exercise the same sdkVersion extraction and API 29 release gate as build-trow.sh.
+for api in 28 29; do
+  mock_badging="sdkVersion:'$api'"
+  parsed_sdk="$(sed -n "s/^sdkVersion:'\\([0-9][0-9]*\\)'.*/\\1/p" <<< "$mock_badging" | head -n 1)"
+  [[ "$parsed_sdk" == "$api" ]]
+  (( parsed_sdk <= 29 ))
+done
+mock_badging="sdkVersion:'30'"
+parsed_sdk="$(sed -n "s/^sdkVersion:'\\([0-9][0-9]*\\)'.*/\\1/p" <<< "$mock_badging" | head -n 1)"
+[[ "$parsed_sdk" == "30" ]]
+(( parsed_sdk > 29 ))
 grep -Fq 'is_official_build = true' "$ENGINE_DIR/args.gn"
 grep -Fq 'is_debug = false' "$ENGINE_DIR/args.gn"
 grep -Fq 'is_component_build = false' "$ENGINE_DIR/args.gn"
