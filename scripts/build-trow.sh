@@ -51,6 +51,8 @@ export TROW_EXTENSION_CRX="$ENGINE_DIR/extensions/dist/titanium.crx"
 bash "$ROOT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 
 echo "[trow] building Chromium $CHROMIUM_VERSION for Android"
+# Avoid accidentally accepting an APK left by an earlier failed build.
+rm -f "$ENGINE_DIR/chromium/src/out/release/"*.apk "$ENGINE_DIR/chromium/src/out/release/"*.aab
 (
   cd "$ENGINE_DIR"
   chmod +x build.sh
@@ -71,11 +73,14 @@ if [[ -z "$AAPT" || ! -x "$AAPT" ]]; then
 fi
 
 shopt -s nullglob
-APKS=("$RELEASE_DIR"/*arm64-v8a.apk "$RELEASE_DIR"/*armeabi-v7a.apk)
-if [[ ${#APKS[@]} -eq 0 ]]; then
-  echo "No ABI APKs were produced in $RELEASE_DIR" >&2
+ARM64_APKS=("$RELEASE_DIR"/*arm64-v8a.apk)
+ARMV7_APKS=("$RELEASE_DIR"/*armeabi-v7a.apk)
+if [[ ${#ARM64_APKS[@]} -ne 1 || ${#ARMV7_APKS[@]} -ne 1 ]]; then
+  echo "Expected one arm64-v8a APK and one armeabi-v7a APK in $RELEASE_DIR" >&2
+  printf 'Found: %s arm64, %s armv7\n' "${#ARM64_APKS[@]}" "${#ARMV7_APKS[@]}" >&2
   exit 1
 fi
+APKS=("${ARM64_APKS[0]}" "${ARMV7_APKS[0]}")
 
 for apk in "${APKS[@]}"; do
   BADGING="$("$AAPT" dump badging "$apk")"
@@ -87,8 +92,12 @@ for apk in "${APKS[@]}"; do
     echo "Unexpected application label in $apk" >&2
     exit 1
   }
+  grep -Fq "versionName='$CHROMIUM_VERSION'" <<< "$BADGING" || {
+    echo "Unexpected engine version in $apk" >&2
+    exit 1
+  }
   sha256sum "$apk"
 done
 
-echo "[trow] verified package ID and app label for ${#APKS[@]} APK(s)"
+echo "[trow] verified package ID, app label, engine version, and both Android ABIs"
 echo "[trow] artifacts: $RELEASE_DIR"
