@@ -92,8 +92,9 @@ replacements = [
     ),
     (
         "git checkout $VERSION\ncp $SCRIPT_DIR/.gclient ../.gclient",
-        "git checkout \"$VERSION\"\n"
+        "git am --abort 2>/dev/null || true\n"
         "git reset --hard \"$VERSION\"\n"
+        "git checkout \"$VERSION\"\n"
         "git config user.name \"Trow Build\"\n"
         "git config user.email \"trow-build@users.noreply.github.com\"\n"
         "cp $SCRIPT_DIR/.gclient ../.gclient",
