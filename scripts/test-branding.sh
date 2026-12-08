@@ -103,6 +103,19 @@ grep -Fq 'android:label="Trow"' \
   "$ENGINE_DIR/chromium/src/chrome/android/java/AndroidManifest.xml"
 grep -A1 'name="IDS_PRODUCT_NAME"' "$ENGINE_DIR/chromium/src/chrome/app/google_chrome_strings.grd" | grep -Fq 'Trow'
 grep -A1 'name="IDS_SHORT_PRODUCT_NAME"' "$ENGINE_DIR/chromium/src/chrome/app/google_chrome_strings.grd" | grep -Fq 'Trow'
+python3 - "$ENGINE_DIR/chromium/src/chrome/app/google_chrome_strings.grd" <<'PY'
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+
+root = ET.parse(Path(sys.argv[1])).getroot()
+values = {
+    element.attrib.get("name"): "".join(element.itertext()).strip()
+    for element in root.iter("message")
+}
+assert values.get("IDS_PRODUCT_NAME") == "Trow", values
+assert values.get("IDS_SHORT_PRODUCT_NAME") == "Trow", values
+PY
 
 # A tampered bundled extension must fail the patch instead of being accepted.
 if (
