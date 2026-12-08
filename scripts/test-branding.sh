@@ -33,9 +33,14 @@ chrome_public_manifest_package = "io.github.jqssun.helium"
 target_os = "android"
 target_cpu = "arm"
 symbol_level = 1
+generate_linker_map = true
 EOF
 
 cat > "$ENGINE_DIR/.gclient" <<'EOF'
+solutions = [{
+  'name': 'src',
+  'custom_vars': {'checkout_pgo_profiles': True},
+}]
 hooks = [
   ['https://github.com/jqssun/android-titanium-extension/releases/latest/download/titanium.crx']
 ]
@@ -125,6 +130,9 @@ grep -Fq 'target_cpu = "arm64"' "$ENGINE_DIR/args.gn"
 grep -Fq 'symbol_level = 0' "$ENGINE_DIR/args.gn"
 grep -Fq 'blink_symbol_level = 0' "$ENGINE_DIR/args.gn"
 grep -Fq 'v8_symbol_level = 0' "$ENGINE_DIR/args.gn"
+grep -Fq 'chrome_pgo_phase = 2' "$ENGINE_DIR/args.gn"
+grep -Fq 'generate_linker_map = false' "$ENGINE_DIR/args.gn"
+grep -Fq 'checkout_pgo_profiles' "$ENGINE_DIR/.gclient"
 grep -Fq 'releases/download/v0.0.1/titanium.crx' "$ENGINE_DIR/.gclient"
 grep -Fq 'TROW_BUILD_REPRODUCIBILITY_PATCH_BEGIN' "$ENGINE_DIR/build.sh"
 grep -Fq 'git reset --hard "$VERSION"' "$ENGINE_DIR/build.sh"
