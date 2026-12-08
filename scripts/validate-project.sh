@@ -22,7 +22,8 @@ fail() {
 for script in \
   "$ROOT_DIR/scripts/build-trow.sh" \
   "$ROOT_DIR/scripts/apply-branding.sh" \
-  "$ROOT_DIR/scripts/test-branding.sh"; do
+  "$ROOT_DIR/scripts/test-branding.sh" \
+  "$ROOT_DIR/scripts/validate-project.sh"; do
   bash -n "$script" || fail "shell syntax check failed: $script"
 done
 
