@@ -74,5 +74,5 @@ TROW_PY
 TROW_PATCH
 fi
 
-grep -Fq "chrome_public_manifest_package = \\\"${TROW_PACKAGE_ID}\\\"" "$ENGINE_DIR/args.gn"
+grep -Fq "chrome_public_manifest_package = \"${TROW_PACKAGE_ID}\"" "$ENGINE_DIR/args.gn"
 echo "[trow] branding overlay applied: $TROW_PACKAGE_ID"
