@@ -51,14 +51,14 @@ grep -Fq "application-label:'$TROW_APP_NAME'" <<< "$BADGING" || {
 
 APK_BYTES="$(stat -c '%s' "$APK")"
 AAB_BYTES="$(stat -c '%s' "$AAB")"
-APK_MIB="$(awk -v n="$APK_BYTES" 'BEGIN { printf "%.1f", n / 1048576 }')"
-AAB_MIB="$(awk -v n="$AAB_BYTES" 'BEGIN { printf "%.1f", n / 1048576 }')"
-MAX_APK_MB="${TROW_APK_BUDGET_MB:-220}"
+APK_MB="$(awk -v n="$APK_BYTES" 'BEGIN { printf "%.1f", n / 1000000 }')"
+AAB_MB="$(awk -v n="$AAB_BYTES" 'BEGIN { printf "%.1f", n / 1000000 }')"
+MAX_APK_MB="${TROW_APK_BUDGET_MB:-200}"
 [[ "$MAX_APK_MB" =~ ^[1-9][0-9]*$ ]] || {
   echo "[trow-report] TROW_APK_BUDGET_MB must be a positive integer" >&2
   exit 2
 }
-MAX_APK_BYTES=$((MAX_APK_MB * 1024 * 1024))
+MAX_APK_BYTES=$((MAX_APK_MB * 1000000))
 
 (
   cd "$RELEASE_DIR"
@@ -72,9 +72,9 @@ SUMMARY="$(cat <<EOF
 - App: **$TROW_APP_NAME** (`$TROW_PACKAGE_ID`)
 - Chromium: `$CHROMIUM_VERSION`
 - ABI: `arm64-v8a`
-- APK download size: **$APK_MIB MiB** ($APK_BYTES bytes)
-- AAB size: **$AAB_MIB MiB** ($AAB_BYTES bytes)
-- APK budget: $MAX_APK_MB MiB
+- APK download size: **$APK_MB MB** ($APK_BYTES bytes)
+- AAB size: **$AAB_MB MB** ($AAB_BYTES bytes)
+- APK budget: $MAX_APK_MB MB
 - Android metadata: `$SDK_INFO`
 
 ### SHA-256
@@ -86,7 +86,7 @@ EOF
 )"
 
 if [[ "$APK_BYTES" -gt "$MAX_APK_BYTES" ]]; then
-  echo "::warning title=Trow APK exceeds size target::ARM64 APK is $APK_MIB MiB; target is $MAX_APK_MB MiB. Review the largest packaged components before changing features."
+  echo "::warning title=Trow APK exceeds size target::ARM64 APK is $APK_MB MB; target is $MAX_APK_MB MB. Review the largest packaged components before changing features."
   SUMMARY+=$'\n\n> **Size warning:** the APK exceeds the current target. This is a warning, not a false claim that the build failed.'
 fi
 
