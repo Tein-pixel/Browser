@@ -37,13 +37,20 @@ A plain WebView wrapper would therefore fail the main product requirement.
 The upstream browser patch set documents:
 - installation from Chrome Web Store, Opera Add-ons, and Edge Add-ons;
 - loading unpacked extensions through `chrome://extensions` for development;
-- Manifest V2 compatibility;
+- legacy Manifest V2 compatibility;
 - extension toolbar and popup integration.
+
+Manifest V3 is Trow's primary compatibility target. Chrome removed remaining
+Manifest V2 extensions from the Chrome Web Store on 31 August 2026, and Chrome
+138/139 retired the standard MV2 path. Titanium carries patches that retain
+legacy MV2 capability, but that does not restore MV2 listings to the Chrome Web
+Store. Treat MV2 as best-effort for trusted local CRX packages only. See the
+[official Chrome deprecation timeline](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline).
 
 Extension compatibility is not universal. An extension can still fail when it
 depends on unsupported desktop-only APIs, desktop UI assumptions, native
 messaging hosts, or services unavailable on Android. The acceptance tests must
-cover Manifest V3 and V2 samples separately.
+cover Manifest V3 first, then legacy Manifest V2 CRX samples separately.
 
 The bundled helper extension is pinned to Titanium Extension v0.0.1 and
 source commit ae324ca7c199348f6c4c20bf15474097900b5b91. Its CRX is checked
