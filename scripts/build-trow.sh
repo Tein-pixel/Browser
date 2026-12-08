@@ -46,7 +46,7 @@ if [[ -z "${LOCAL_TEST_JKS:-}" || -z "${STORE_TEST_JKS:-}" ]]; then
   exit 2
 fi
 
-"$ROOT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
+bash "$ROOT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 
 echo "[trow] building Chromium $CHROMIUM_VERSION for Android"
 (
