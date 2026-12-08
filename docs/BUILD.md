@@ -45,7 +45,7 @@ Export the resulting strings as environment variables, then run:
 ```bash
 export LOCAL_TEST_JKS='...'
 export STORE_TEST_JKS='...'
-./scripts/build-trow.sh
+bash scripts/build-trow.sh
 ```
 
 The first build downloads Chromium and Android dependencies and can take a long
@@ -63,7 +63,8 @@ time. Subsequent builds can reuse the generated source/build tree in
 
 The bundled helper extension is pinned to v0.0.1 and its SHA-256 digest is
 checked during the build. To update it, change the version and digest in
-engine.lock and rerun the extension test checklist.
+engine.lock and rerun the extension test checklist. The pinned source commit
+is recorded in the same file and linked from NOTICE.
 
 The signing key must remain the same between updates. Changing it will prevent
 Android from installing the new APK over an existing Trow installation.
