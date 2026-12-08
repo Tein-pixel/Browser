@@ -108,8 +108,11 @@ The build wrapper looks for the generated APKs under:
 .build/engine/chromium/src/out/release/
 ```
 
-It verifies that the APK package name is `com.browser.trow` and that the
-launcher label is `Trow`. It then prints SHA-256 checksums.
+It verifies that each APK is non-empty, has package name `com.browser.trow`,
+launcher label `Trow`, the pinned engine version, and the expected native ABI.
+It also verifies APK signatures with Android `apksigner` before printing
+SHA-256 checksums. A successful compile without these checks is not considered
+a successful Trow build.
 
 ## Reproducibility
 
