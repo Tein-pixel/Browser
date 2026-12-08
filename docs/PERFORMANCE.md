@@ -24,7 +24,7 @@ Sources:
 
 ## Size strategy
 
-- **Direct APK target:** 180–200 MB is an engineering target, not a measured Trow result or a guarantee.
+- **Direct APK target:** 180–200 MB remains the long-term stretch target, not a measured Trow result or a guarantee. The first build uses a 300 MB CI warning threshold because the pinned Titanium ARM64 APK baseline is 338.3 MB; adjust the threshold only after measuring the Trow artifact and inspecting its largest libraries.
 - **Distribution:** retain a signed ARM64 APK for direct testing and an ARM64 AAB for a future Play distribution path. An AAB lets Google Play deliver device-optimized configuration APKs; it does not magically shrink a separately sideloaded universal APK.
 - **Architecture:** build arm64-v8a only for the current target. Skipping armeabi-v7a avoids building and distributing a second ABI; it does not by itself reduce the ARM64 APK.
 - **Native code:** keep official non-debug release builds, with Chromium, Blink, and V8 symbol levels set to zero. This avoids shipping debug-symbol data, but reduces native crash-stack detail. Keep source pins and build hashes so a failure can still be reproduced.

@@ -2,12 +2,6 @@ name: Trow Android Build
 
 on:
   workflow_dispatch:
-    inputs:
-      runner:
-        description: "Runner label. Standard ubuntu-latest has only 14 GB disk and fails the Chromium preflight; use self-hosted or a large Linux x64 runner."
-        required: true
-        type: string
-        default: self-hosted
 
 permissions:
   contents: read
@@ -19,11 +13,11 @@ concurrency:
 jobs:
   build:
     name: Build ARM64 APK and AAB
-    runs-on: ${{ inputs.runner }}
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 360
     env:
       TROW_BUILD_DIR: .build
-      TROW_APK_BUDGET_MB: "200"
+      TROW_APK_BUDGET_MB: "300"
     steps:
       - name: Check out Trow
         uses: actions/checkout@v7

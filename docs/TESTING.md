@@ -22,6 +22,7 @@ been checked and installation has been tested on that API level.
 - [ ] Verify popup content, permissions, and touch behavior in light, dark, and incognito modes.
 - [ ] Verify popup remains usable after opening/closing multiple times.
 - [ ] Verify ARM64 CFI flags appear in generated compiler configuration and smoke-test startup without CFI violations.
+- [ ] Verify the APK declares minSdkVersion 29 or lower so it remains installable on Android 10.
 
 ## Launcher icon
 - [ ] Confirm the standard launcher icon uses the supplied Trow artwork.

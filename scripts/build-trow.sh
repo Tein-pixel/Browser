@@ -190,6 +190,21 @@ verify_apk() {
     echo "Unexpected engine version in $apk" >&2
     exit 1
   }
+
+  # Android 10 is API 29. A higher minimum SDK would silently exclude the
+  # target device even though the APK is ARM64 and correctly signed.
+  local min_sdk
+  min_sdk="$(sed -n "s/^sdkVersion:'\\([0-9][0-9]*\\)'.*/\\1/p" <<< "$badging" | head -n 1)"
+  if [[ ! "$min_sdk" =~ ^[0-9]+$ ]]; then
+    echo "Could not determine minSdkVersion from APK metadata: $apk" >&2
+    exit 1
+  fi
+  if (( min_sdk > 29 )); then
+    echo "APK requires Android API $min_sdk; Trow must remain installable on Android 10 (API 29)." >&2
+    exit 1
+  fi
+  echo "[trow] verified minimum Android API: $min_sdk"
+
   grep -Fq "native-code: '$expected_abi'" <<< "$badging" || {
     echo "Expected native ABI $expected_abi was not found in $apk" >&2
     echo "$badging" | grep -F 'native-code:' >&2 || true

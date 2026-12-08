@@ -88,8 +88,8 @@ time. Subsequent builds can reuse the generated source/build tree in
 2. Add `LOCAL_TEST_JKS` and `STORE_TEST_JKS`.
 3. Register or configure a Linux x86-64 runner with the required RAM and SSD,
    then add it to this repository or your organization.
-4. Open **Actions → Trow Android Build → Run workflow** and enter the runner's
-   label (the default is `self-hosted`).
+4. Open **Actions → Trow Android Build → Run workflow**. The workflow only
+   accepts runners carrying the `self-hosted`, `linux`, and `x64` labels.
 5. Download the `trow-android-artifacts` artifact from the completed workflow run; it contains the signed ARM64 APK, App Bundle, and SHA-256 manifest.
 
 The ARM64 GN configuration enables Control Flow Integrity and cast checks. The source regression test validates the requested GN flags, but successful GN generation and inspection of generated compiler flags remain release gates.
@@ -111,8 +111,9 @@ The build wrapper looks for the generated APKs under:
 ```
 
 It verifies that the ARM64 APK is non-empty, has package name
-`com.browser.trow`, launcher label `Trow`, the pinned engine version, and
-`arm64-v8a` native code. It verifies the APK signature with Android
+`com.browser.trow`, launcher label `Trow`, the pinned engine version,
+minimum Android API no higher than 29 (Android 10), and `arm64-v8a` native
+code. It verifies the APK signature with Android
 `apksigner` and the ARM64 App Bundle signature with `jarsigner` before
 printing SHA-256 checksums. A successful compile without these checks is not
 considered a successful Trow build.
