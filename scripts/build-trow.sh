@@ -90,7 +90,7 @@ rm -f "$ENGINE_DIR/chromium/src/out/release/"*.apk "$ENGINE_DIR/chromium/src/out
 (
   cd "$ENGINE_DIR"
   chmod +x build.sh
-  ./build.sh
+  bash -e ./build.sh
 )
 
 RELEASE_DIR="$ENGINE_DIR/chromium/src/out/release"
