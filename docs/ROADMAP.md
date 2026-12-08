@@ -12,7 +12,8 @@
 - [ ] Validate navigation, tabs, back/forward, reload, and downloads.
 - [ ] Validate bookmarks, history, permissions, private tabs, and data clearing.
 - [ ] Validate Chrome Web Store installation and extension lifecycle.
-- [ ] Test Manifest V2 and Manifest V3 extensions separately.
+- [ ] Validate Manifest V3 service workers, declarativeNetRequest, storage, scripting, and popup flows.
+- [ ] Test legacy Manifest V2 CRX compatibility separately and document its limitations.
 - [ ] Replace or remove remaining user-visible upstream branding.
 - [ ] Confirm extension helper component contents, permissions, and license.
 
