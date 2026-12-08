@@ -43,6 +43,16 @@ been checked and installation has been tested on that API level.
 - [ ] An unsupported Android system language falls back to English without blank labels or missing screens.
 - [ ] Website content and page translations remain unaffected by the reduced browser UI locale set.
 
+## Glass surface and motion
+- [ ] Address/search field has the intended translucent tint and a thin outline in light mode.
+- [ ] Address/search field has the intended darker translucent tint and readable text in dark mode.
+- [ ] Incognito colours remain distinct and readable.
+- [ ] URL focus, typing, suggestion dropdown, and focus-loss transitions remain smooth.
+- [ ] No continuous shimmer, blur loop, or animation remains active while idle.
+- [ ] Glass surface does not clip its rounded corners, hide touch targets, or reduce URL/security indicator legibility.
+- [ ] The browser works without an API-31 RenderEffect dependency; the glass treatment is a tint and outline, not required backdrop blur.
+- [ ] Check scrolling and toolbar motion for visible jank on a lower-memory device.
+
 ## Privacy and security
 - [ ] Site permission prompts and persisted choices.
 - [ ] Camera, microphone, location, and notification permissions.
