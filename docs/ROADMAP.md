@@ -27,7 +27,8 @@
 - [ ] Confirm extension helper component contents, permissions, and license.
 
 ## Phase 2 — Trow product layer
-- [ ] Establish Trow visual identity and polish the browser's Android UI.
+- [ ] Establish the complete Trow visual identity and polish the browser's Android UI.
+- [x] Add the first lightweight glass treatment to the Chromium address/search field (device acceptance still pending).
 - [ ] Add a lightweight start page and configurable search engine.
 - [ ] Add per-site permissions and simple privacy controls.
 - [ ] Add import/export for bookmarks and browser settings.
