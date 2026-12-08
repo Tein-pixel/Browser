@@ -26,9 +26,11 @@ Android version, CPU ABI, RAM, free storage, Chromium version, and build SHA.
 - [ ] Install a known-good extension.
 - [ ] Extension toolbar icon and popup work.
 - [ ] Extension can be disabled, re-enabled, updated, and removed.
-- [ ] Test one Manifest V2 extension and one Manifest V3 extension.
+- [ ] Test at least two Manifest V3 extensions first, including one service-worker-based extension.
+- [ ] Test one legacy Manifest V2 CRX from a trusted source; record it as legacy compatibility, not Chrome Web Store availability.
 - [ ] Check extension permissions and incognito behavior.
 - [ ] Verify browser startup and memory use with extensions disabled/enabled.
+- [ ] Verify extension install sources and permission prompts; reject unsigned or tampered artifacts where required by upstream.
 
 ## Privacy and security
 - [ ] Site permission prompts and persisted choices.
