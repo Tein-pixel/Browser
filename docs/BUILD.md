@@ -5,9 +5,12 @@
 - Ubuntu 24.04 x86-64 is the reference build environment.
 - Git, Python 3, Java tooling, and the Chromium `depot_tools` toolchain are
   installed/managed by the upstream build process.
-- Recommended builder: 32 GB RAM and at least 200 GB free SSD space.
+- Chromium's Android build guide lists 8 GB RAM as a minimum, recommends more
+  than 16 GB, and requires at least 100 GB of free disk space. Trow recommends
+  32 GB RAM and 200 GB free SSD space for a less constrained build.
 - Reliable internet access; the Chromium source and Android dependencies are
-  large.
+  large. Android Chromium builds are supported on Linux, not Windows or macOS.
+- See the [official Chromium Android build requirements](https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md).
 - Do not use the Redmi 9C or a low-memory laptop as the Chromium build host.
   Use the phone only for APK testing.
 
@@ -28,7 +31,15 @@ keyPassword=YOUR_KEY_PASSWORD
 storePassword=YOUR_STORE_PASSWORD
 ```
 
-Generate a keystore using `keytool`, then base64-encode the two files.
+Generate a persistent keystore using `keytool`, then base64-encode the two files.
+For example:
+
+```bash
+keytool -genkeypair -v -keystore trow-release.jks -storetype JKS \\
+  -keyalg RSA -keysize 4096 -validity 10000 -alias trow
+```
+
+Use the same passwords in `local.properties` that you entered in `keytool`.
 
 - `LOCAL_TEST_JKS`: base64 of the properties file above.
 - `STORE_TEST_JKS`: base64 of the persistent JKS keystore.
