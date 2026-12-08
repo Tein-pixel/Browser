@@ -180,27 +180,7 @@ if not path.is_file():
     raise SystemExit(f"Missing Chromium locale configuration: {path}")
 source = path.read_text(encoding="utf-8")
 pattern = re.compile(
-    r'(?m)^([ \t]*)platform_pak_locales\s*=\s*all_chrome_locales
-from pathlib import Path
-import hashlib
-import os
-
-path = Path(os.environ["TROW_EXTENSION_CRX"])
-expected = os.environ["TITANIUM_EXTENSION_SHA256"]
-if not path.is_file():
-    raise SystemExit(f"[trow] missing bundled extension: {path}")
-actual = hashlib.sha256(path.read_bytes()).hexdigest()
-if actual != expected:
-    raise SystemExit(f"[trow] extension checksum mismatch: expected {expected}, got {actual}")
-print("[trow] verified pinned Titanium extension artifact")
-TROW_VERIFY
-# TROW_BRANDING_PATCH_END
-TROW_PATCH
-fi
-
-grep -Fq "chrome_public_manifest_package = \"${TROW_PACKAGE_ID}\"" "$ENGINE_DIR/args.gn"
-echo "[trow] branding overlay applied: $TROW_PACKAGE_ID"
-
+    r'(?m)^([ \t]*)platform_pak_locales\s*=\s*all_chrome_locales$'
 )
 updated, count = pattern.subn(
     lambda match: match.group(1) + 'platform_pak_locales = [ "en-US", "id" ]',
