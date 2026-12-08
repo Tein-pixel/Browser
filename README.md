@@ -47,10 +47,14 @@ The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successfu
 
 Trow's priorities are predictable behavior, low memory overhead, responsive navigation, safe defaults, and a usable mobile extension experience. Performance will be tuned from measurements on real devices; no browser can honestly promise zero bugs or zero lag on every Android device.
 
+The size and memory budget is documented in [docs/PERFORMANCE.md](docs/PERFORMANCE.md). A separate research branch evaluates whether the public Aerium Chromium core can provide a smaller ARM64 build while preserving extension support. The production engine pin is unchanged until a Trow build, license review, and device test pass.
+
 Planned product features and release gates are tracked in [docs/ROADMAP.md](docs/ROADMAP.md). Technical decisions are recorded in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Engine pin updates are monitored daily and documented in [docs/UPDATING.md](docs/UPDATING.md).
 
 ## Licensing and credits
 
 The browser is based on GPL-2.0 upstream work. Trow's build wrapper and modifications are distributed under GPL-2.0-only. Chromium retains its upstream BSD-3-Clause licensing and Vanadium/Titanium notices must remain with redistributed source and binaries. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+A migration to Aerium's public core would require a separate GPL-3.0 licensing review and updated notices. Aerium's name, logo, and application ID are not used by Trow.
 
 Trow is an independent project. It is not affiliated with or endorsed by GrapheneOS, Chromium, Google, or the Titanium maintainers.
