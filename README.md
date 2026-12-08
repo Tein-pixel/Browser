@@ -19,6 +19,8 @@ This repository is at the **engine bootstrap / rebranding** stage. It contains t
 
 Trow starts from the public [Titanium Browser for Android](https://github.com/jqssun/android-titanium-browser) source because it already integrates the Chromium extension patches, Android browser build, and install flows. Its documented extension routes include the Chrome Web Store, Opera Add-ons, Edge Add-ons, and developer-mode unpacked extensions. The upstream also documents Manifest V2 support. See [upstream implementation notes](https://github.com/jqssun/android-titanium-browser#usage).
 
+The helper extension package is also pinned to v0.0.1 and verified by SHA-256.
+
 The current baseline is pinned to Titanium commit `b6a348897bff951d4990563c700856784b9f8e1e`, with Vanadium `158.0.8127.107.0`. The matching Chromium stable version is `158.0.8127.107`. Pins are kept in [engine.lock](engine.lock) so builds do not silently change when an upstream branch moves.
 
 ## Build
