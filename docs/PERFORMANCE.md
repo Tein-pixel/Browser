@@ -1,75 +1,54 @@
 # Trow size and memory plan
 
-**Status: research / prototype criteria. No Trow APK has been built or benchmarked yet.**
+**Status: research and prototype criteria. No Trow APK has been built or benchmarked yet.**
 
-Trow must remain a real Chromium browser with Chrome-extension support. Replacing Chromium with an Android WebView wrapper is not an acceptable size optimization because WebView does not provide the browser extension host, extension service-worker lifecycle, or Chrome Web Store installation flow required by the project.
+Trow must remain a real Chromium browser with a working Android extension host. Replacing Chromium with an Android WebView wrapper is not an acceptable size optimization because WebView does not provide the extension host, extension service-worker lifecycle, or Chrome Web Store installation flow required by this project.
 
-## Current size references
+## Verified ARM64 size references
 
-The figures below are published ARM64 downloads checked on 8 December 2026. They are APK download sizes, not installed storage measurements and not RAM benchmarks.
+The following are published GitHub release asset sizes checked on 8 December 2026. They are download sizes, not installed-storage or RAM measurements.
 
-| Candidate | ARM64 download | Engine / extension support | Decision |
-|---|---:|---|---|
-| Titanium 158.0.8127.107 | 338,255,408 bytes (338.3 MB) | Chromium + Vanadium; Chrome Web Store and local CRX/ZIP extensions | Current Trow foundation; bigger reference package |
-| Aerium 159.0.8154.35 build 479 | 185,717,889 bytes (185.7 MB) | Chromium; Chrome Web Store / CRX extensions | Smaller public ARM64 reference; about 45% smaller than Titanium, but not directly comparable to a Trow build |
+| Candidate | Published ARM64 APK | Published ARM64 AAB | Engine / extension status | Decision |
+|---|---:|---:|---|---|
+| Titanium 158.0.8127.107 | 338,255,408 bytes (338.3 MB) | 148,163,021 bytes (148.2 MB) | Chromium + Vanadium; Chrome Web Store and local CRX/ZIP extensions | Current pinned production baseline |
+| Aerium 160.0.8195.15 | 186,072,692 bytes (186.1 MB) | Not listed in release assets | Chromium 160; Chrome Web Store and CRX extensions | Separate size/engine prototype only; not a drop-in replacement |
+| Lemur 2.7.6.041 | Third-party reports vary | Not verified | Chromium-based extension browser; reproducible public build pipeline not verified | Reference only; do not use its reported size as a build target |
 
 Sources:
-- [Titanium v158.0.8127.107 release](https://github.com/jqssun/android-titanium-browser/releases/tag/v158.0.8127.107)
-- [Aerium v159.0.8154.35 build 479 release](https://github.com/aerium-browser/aerium-browser-core/releases/tag/v159.0.8154.35-479)
-- [Aerium core source and build configuration](https://github.com/aerium-browser/aerium-browser-core)
-The Aerium figure is a published app release, not a measurement of a Trow fork. Its latest tagged APK is build 479 from 2 December 2026; the public core's current `main` pin has since moved to Chromium `160.0.8195.15`. Treat the binary size and current source pin as separate references. A Trow fork may have a different size and UI, so it must be built before comparing it fairly. Chromium 158 packages Android UI locales through `platform_pak_locales`; see [locales.gni](https://github.com/chromium/chromium/blob/158.0.8127.107/build/config/locales.gni) and [Android resource packaging](https://github.com/chromium/chromium/blob/158.0.8127.107/chrome/android/BUILD.gn).
+- [Titanium v158.0.8127.107 release assets](https://github.com/jqssun/android-titanium-browser/releases/tag/v158.0.8127.107)
+- [Aerium v160.0.8195.15 release](https://github.com/aerium-browser/aerium-browser-core/releases/tag/v160.0.8195.15)
+- [Aerium open-source core and license](https://github.com/aerium-browser/aerium-browser-core)
+- [Lemur official site](https://lemurbrowser.com/)
 
-## Proposed size target
+**Version warning:** Chrome for Android reported 159.0.8154.58 as an early Stable rollout on 2 December 2026. Aerium's current public release is Chromium 160.0.8195.15, which is ahead of that Android Stable version. Aerium has also moved from Vanadium-based integration to a pure-Chromium patch stack. Its lower APK size is useful evidence, but adopting it would be a separate engine migration with a separate patch, security, compatibility, and license review.
 
-- **Direct ARM64 APK target:** 180–200 MB or less, as an engineering goal rather than a promise.
-- **Distribution:** publish an Android App Bundle (AAB) for a future Play distribution path so compatible devices can receive device-specific splits. Keep a universal ARM64 APK for direct installation and testing.
-- **Architecture:** build ARM64 only for the current device target. The build pipeline skips the 32-bit compile entirely. This reduces build time and release artifacts; it does not by itself shrink the ARM64 APK.
-- **Packaging:** retain stripped official release builds and avoid shipping debug symbols, maps, test data, or source archives inside the install package. The optimized GN profile sets `symbol_level`, `blink_symbol_level`, and `v8_symbol_level` to `0`; native crash stacks will have less symbol detail unless separate symbol files are retained for diagnostics.
-- **UI locales:** the size-optimized profile packages only Indonesian (`id`) and US English (`en-US`) browser UI resources in both APK and AAB builds. Other Android UI languages fall back to English; this does not limit the language of websites or downloaded content. Verify the fallback on device.
-- **Feature budget:** do not bundle news feeds, AI services, telemetry, sync workers, or extra download services by default. Optional extensions remain user-installed.
-- **Debug data:** keep symbol level zero for the production package but preserve a separate, access-controlled symbol archive for crash triage; do not put native symbols into the downloadable APK.
-- **Architecture trade-off:** ARM64-only excludes 32-bit ARM devices. This is intentional for the current 64-bit target, not universal ABI support.
+## Size strategy
 
-## Engine candidate
+- **Direct APK target:** 180–200 MB is an engineering target, not a measured Trow result or a guarantee.
+- **Distribution:** retain a signed ARM64 APK for direct testing and an ARM64 AAB for a future Play distribution path. An AAB lets Google Play deliver device-optimized configuration APKs; it does not magically shrink a separately sideloaded universal APK.
+- **Architecture:** build arm64-v8a only for the current target. Skipping armeabi-v7a avoids building and distributing a second ABI; it does not by itself reduce the ARM64 APK.
+- **Native code:** keep official non-debug release builds, with Chromium, Blink, and V8 symbol levels set to zero. This avoids shipping debug-symbol data, but reduces native crash-stack detail. Keep source pins and build hashes so a failure can still be reproduced.
+- **PGO:** the pinned Titanium .gclient already enables checkout_pgo_profiles. Trow now sets chrome_pgo_phase = 2 so the ARM64 release build uses Chromium's default PGO profile. This is intended to improve code layout and runtime performance; its size/performance impact must be measured on the built artifact and device.
+- **Build workspace:** disable linker-map generation in the release wrapper to avoid large temporary map files. This reduces build-workspace output, not necessarily the installed APK.
+- **UI locales:** package only Indonesian (id) and US English (en-US) browser UI resources. Other browser UI locales fall back to English; website language and downloaded content remain unaffected. Verify fallback on a device before release.
+- **Feature budget:** do not bundle a news feed, AI service, telemetry SDK, sync daemon, or extra download service by default. Extensions remain user-installed and optional.
+- **Do not strip:** keep Chromium sandboxing, site isolation, HTTPS/certificate handling, media codecs, and extension runtime behavior. Disabling security or useful compatibility features is not an acceptable size optimization.
 
-Evaluate the public [Aerium Chromium core](https://github.com/aerium-browser/aerium-browser-core) in a separate prototype before changing the production engine lock.
-
-Reasons:
-- It is a public Chromium-based implementation with Android extension patches.
-- Its ARM64 release APK is materially smaller than the current Titanium reference.
-- Its build configuration already uses an official non-debug build, no component build, and zero symbol levels for Chromium, Blink, and V8.
-- Its build script supports a core-only path when the separate UI layer is not supplied. That path still requires a build and device validation; the published 185.7 MB APK must not be treated as the size of a Trow core-only build.
-
-Constraints:
-- The published v159 build uses Chromium 159.0.8154.35. Chrome 159.0.8154.58 was announced for Android as an early-Stable rollout to a small percentage of users on 2 December 2026; Chrome 158.0.8127.107 was the Android Stable release announced on 1 December. Do not treat those channels as interchangeable.
-- Aerium's public core is GPL-3.0-only; Trow's current source is GPL-2.0-only. Treat this as a **migration blocker**, not a routine dependency update. Do not copy, cherry-pick, or combine Aerium core code into Trow unless the licensing basis is resolved first.
-- Aerium's name, logo, and application ID are not licensed for a Trow fork. Trow must retain its own `com.browser.trow` identity and original artwork.
-- Do not depend on Aerium's separate UI. Its public engine repository is useful as a size/build reference only; it is not proof that a Trow-derived UI is available or that extension behavior will be identical.
+References:
+- [Android: Reduce app size](https://developer.android.com/topic/performance/reduce-apk-size)
+- [Android App Bundles](https://developer.android.com/guide/app-bundle)
+- [Chromium Profile-Guided Optimization](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/pgo.md)
 
 ## Memory and responsiveness rules
 
-APK size and runtime RAM usage are separate measurements. Do not claim that a smaller APK automatically uses less RAM.
+APK download size and runtime RAM use are separate metrics. A smaller APK does not automatically use less RAM.
 
-The production profile must:
-1. Avoid adding always-running services, news feeds, AI features, analytics, or sync work to the browser process.
-2. Preserve Chromium's own tab and renderer lifecycle. Any sleeping/discarded-tab feature must use engine-supported lifecycle APIs, must never discard the active tab, and must be tested with extension service workers, session restore, media playback, and downloads.
-3. Keep extensions optional and clearly communicate that active extensions can add memory and background work.
-4. Keep Chromium sandboxing, site isolation, HTTPS handling, and security updates enabled. Do not disable security controls to improve benchmarks.
-5. Release only reconstructible UI/cache resources when the app is hidden or backgrounded. Do not add custom low-memory callbacks until the Chromium lifecycle and Android API behavior are understood.
-6. Use a small number of native views, a tinted transparent omnibox surface, and a 1dp outline. Avoid a full-screen translucent window, stacked frosted overlays, continuously animated blur, and permanent GPU effects.
-7. Keep the existing native toolbar focus/theme transitions; do not add a new animation loop for decoration.
-
-## Trow liquid-glass UI profile
-
-The first glass pass is intentionally limited to the address/search field:
-- Light fill: `#D9E9EFF7` (85% alpha).
-- Dark fill: `#CC1C222B` (80% alpha).
-- A 1dp outline uses Chromium's existing `colorOutlineVariant` theme token.
-- Existing Chromium pill corner geometry and native focus/colour transitions are retained.
-
-This is a **tinted translucent surface**, not backdrop blur. Android's `RenderEffect` is API 31+; the Trow glass pass does not require it and therefore does not add an Android 12-only effect path. Keep the underlying toolbar surface opaque. Do not add blur masks, large translucent panels, or extra composited layers to imitate glass. The visual treatment should remain readable in light/dark mode and should fall back to the same simple tint on older Android versions.
-
-Transparency is not free: translucent layers create additional blending/overdraw. The glass effect is therefore confined to one small control, rather than the whole browser window. No size or frame-rate gain is claimed until measured on a real phone.
+1. Do not add always-running services, news feeds, AI features, analytics, or sync work to the browser process.
+2. Prefer restoring inactive tabs lazily where Chromium supports it. Do not discard the active tab or change renderer lifecycle behavior without profiling and extension regression tests.
+3. Keep extensions optional. Show users that each active extension can add memory use and background work.
+4. Keep Chromium sandboxing, site isolation, HTTPS handling, and security updates enabled.
+5. Use a shallow native UI hierarchy, restrained translucency, and short property animations. Avoid permanent visual loops and large real-time blur regions.
+6. On Android 10/11, provide a tinted translucent-surface fallback. Do not require Android 12 graphics APIs for basic navigation or legibility.
 
 ## Required benchmark before calling Trow lightweight
 
@@ -79,9 +58,12 @@ Record results on a real ARM64 Android device and compare Trow with the same-ver
 |---|---|
 | Cold start and warm start | Time to usable page; peak and settled process PSS |
 | One, five, and ten tabs | Total browser PSS; renderer count; tab-switch latency |
-| Zero, one, and three extensions | Incremental PSS; background processes; extension popup latency |
-| Five minutes idle with background tabs | PSS after idle; active CPU; battery impact |
-| Long-page scrolling and video playback | Frame drops, CPU use, temperature, playback compatibility |
+| Zero, one, and three extensions | Incremental PSS; background CPU; extension popup latency |
+| Five minutes idle with background tabs | PSS after idle; CPU wakeups; battery impact |
+| Long-page scrolling and video playback | Frame jank, CPU use, temperature, playback compatibility |
+| Glass surfaces and transitions | Frame time during toolbar/tab-sheet motion; GPU overdraw; behavior with system animations disabled |
 | Install and update | APK download bytes; installed bytes; update-over-install behavior |
+
+The build report records APK/AAB byte sizes, Android package metadata, SHA-256 checksums, and the largest packaged native libraries. The size warning is deliberately non-fatal until a real Trow baseline exists.
 
 A performance claim is accepted only after these measurements are recorded. Release builds must also pass navigation, download, private-tab, permission, Chrome Web Store, Manifest V3, and security smoke tests.
