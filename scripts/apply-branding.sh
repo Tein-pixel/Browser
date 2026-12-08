@@ -77,6 +77,7 @@ replacements = [
     (
         "git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git",
         "if [ ! -d depot_tools/.git ]; then\n"
+        "    rm -rf depot_tools\n"
         "    git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git depot_tools\n"
         "fi",
     ),
