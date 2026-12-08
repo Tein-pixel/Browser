@@ -1,6 +1,11 @@
 name: Trow upstream update check
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "engine.lock"
+      - ".github/workflows/upstream-update-check.yml"
   schedule:
     - cron: "17 4 * * *"
   workflow_dispatch:
