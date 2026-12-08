@@ -6,7 +6,15 @@
 - [x] Define Trow package ID: `com.browser.trow`.
 - [x] Add rebranding and build wrapper.
 - [ ] Complete first build on a capable Linux runner.
-- [ ] Verify package name, app label, signing, and both APK ABIs.
+- [ ] Verify package name, app label, signing, and supported APK ABI.
+
+## Phase 0.5 — lightweight engine evaluation
+- [ ] Build an ARM64-only prototype against the public Aerium Chromium core without its private UI repository.
+- [ ] Verify the prototype package ID, Trow app label, original icon, install/update flow, and browser UI usability.
+- [ ] Verify Chrome Web Store, CRX install, extension toolbar, Manifest V3 service workers, and extension popup behavior.
+- [ ] Review the GPL-3.0-only obligations and update project licensing/notices before distributing any Aerium-derived binary.
+- [ ] Compare direct APK bytes, installed storage, and RAM against the same-version upstream on a real device.
+- [ ] Keep Titanium as the production engine until the prototype passes all release gates.
 
 ## Phase 1 — usable browser baseline
 - [ ] Validate navigation, tabs, back/forward, reload, and downloads.
@@ -29,16 +37,19 @@
 - [ ] Benchmark cold/warm launch, scrolling, memory, battery, and page load.
 - [ ] Tune renderer/tab lifecycle without weakening site isolation.
 - [ ] Measure extension impact; keep expensive add-ons user initiated.
+- [ ] Avoid always-running background services and defer restored tabs until opened where supported.
+- [ ] Set a verified ARM64 APK size budget and publish APK/AAB artifacts as appropriate.
 - [ ] Add automated smoke tests and release artifact scanning.
-- [ ] Add a Chromium/Vanadium security update monitor.
+- [ ] Add a Chromium/engine security update monitor.
 - [ ] Publish a reproducible source bundle and signed release artifacts.
 
 ## Release gate
 
 A release is not marked stable until:
-- both supported ABIs build;
+- the supported ARM64 build succeeds;
 - install, update-over-install, and uninstall flows pass;
 - no blocker crashes are found in the test matrix;
 - extension install, disable, update, and remove flows pass;
 - privacy and permission flows pass;
-- the exact Chromium/Vanadium versions and source notices are published.
+- size and RAM measurements are recorded on a real device;
+- the exact Chromium/engine version and all required source notices are published.
