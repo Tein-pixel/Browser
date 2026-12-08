@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 360
     env:
       TROW_BUILD_DIR: .build
-      TROW_APK_BUDGET_MB: "220"
+      TROW_APK_BUDGET_MB: "200"
     steps:
       - name: Check out Trow
         uses: actions/checkout@v7
