@@ -1,52 +1,47 @@
 # Trow test checklist
 
-Use at least one low-memory Android phone and one newer Android device. Record
-Android version, CPU ABI, RAM, free storage, Chromium version, and build SHA.
+## Build and installation
+- [ ] GitHub-hosted workflow finishes successfully.
+- [ ] The uploaded debug APK has a valid signature and package ID `com.browser.trow.debug`.
+- [ ] Fresh install succeeds on Android 10 (API 29).
+- [ ] App launches, rotates, and survives background/foreground transitions.
+- [ ] Minimum SDK is verified as 29 or lower.
 
-## Install and startup
-- [ ] Fresh install succeeds.
-- [ ] App label is Trow.
-- [ ] Package ID is com.browser.trow.
-- [ ] Cold launch and warm launch complete without crash.
-- [ ] Install over a prior Trow build preserves data as intended.
-- [ ] Uninstall removes Trow-owned app data as expected.
+## Browsing
+- [ ] HTTPS and HTTP navigation.
+- [ ] Search terms and hostnames resolve correctly.
+- [ ] Back, forward, home, reload by re-entering the address, and tab switching.
+- [ ] Download a file and verify it appears in Downloads.
+- [ ] External links open in an appropriate app.
+- [ ] File upload, media fullscreen, camera/microphone/site permissions, and PDF behavior are separately tested before being marked supported.
+- [ ] Renderer termination produces a recoverable browser instance.
 
-## Core browsing
-- [ ] HTTP and HTTPS navigation.
-- [ ] Address/search bar handles URLs, search terms, and malformed input.
-- [ ] Back, forward, reload, stop, and tab switching.
-- [ ] Multiple tabs survive background/foreground transitions.
-- [ ] Browser handles orientation changes and keyboard resize.
-- [ ] Downloads, file picker, uploads, and PDF links.
-- [ ] Audio/video playback and fullscreen.
-- [ ] External links and deep links.
+## Extension imports
+- [ ] Import a valid `.user.js` file with `@match`.
+- [ ] Confirm `@exclude` prevents injection on excluded URLs.
+- [ ] Confirm unsupported `@include`-only scripts are rejected.
+- [ ] Import a valid ZIP content-script package.
+- [ ] Import a CRX2 and CRX3 sample whose ZIP payload is valid.
+- [ ] Malformed CRX headers and ZIP files are rejected.
+- [ ] Zip-slip paths, excessive entry counts, oversized files, and total unpacked-size limits are rejected.
+- [ ] Enable, disable, and remove extensions.
+- [ ] Check both document-start and page-finished fallback behavior.
+- [ ] Confirm non-matching pages receive no content script.
+- [ ] Confirm HTTP pages, HTTPS pages, redirects, and same-origin path changes behave as expected.
 
-## Extensions
-- [ ] Open Chrome Web Store in its supported desktop layout.
-- [ ] Install a known-good extension.
-- [ ] Extension toolbar icon and popup work.
-- [ ] Extension can be disabled, re-enabled, updated, and removed.
-- [ ] Test at least two Manifest V3 extensions first, including one service-worker-based extension.
-- [ ] Test one legacy Manifest V2 CRX from a trusted source; record it as legacy compatibility, not Chrome Web Store availability.
-- [ ] Check extension permissions and incognito behavior.
-- [ ] Verify browser startup and memory use with extensions disabled/enabled.
-- [ ] Verify extension install sources and permission prompts; reject unsigned or tampered artifacts where required by upstream.
-
-## Privacy and security
-- [ ] Site permission prompts and persisted choices.
-- [ ] Camera, microphone, location, and notification permissions.
-- [ ] Private/incognito tabs do not leak into normal history.
-- [ ] Clear browsing data works.
-- [ ] Mixed content, unsafe downloads, and certificate errors behave safely.
-- [ ] No unexpected network requests or telemetry are introduced by Trow code.
+## Security and privacy
+- [ ] Confirm no JavaScript native bridge is exposed.
+- [ ] Confirm local file access from web pages is disabled.
+- [ ] Confirm mixed content is blocked.
+- [ ] Confirm Safe Browsing is enabled where supported.
+- [ ] Review every imported script before installation and verify that the package warning is understandable.
+- [ ] Confirm extension code receives no Android permissions or Chrome extension API privileges.
 
 ## Performance
-- [ ] Cold-start and warm-start time.
-- [ ] Scroll smoothness on long pages.
-- [ ] Memory after 1, 5, and 10 tabs.
-- [ ] Memory after installing and using extensions.
-- [ ] Battery use during 30 minutes of browsing.
-- [ ] Thermal behavior during video and multiple tabs.
+- [ ] Cold and warm startup.
+- [ ] Long-page scrolling.
+- [ ] RAM use with 1, 3, and 8 URL tabs.
+- [ ] RAM use with extensions enabled and disabled.
+- [ ] Battery and thermal behavior during 30 minutes of browsing.
 
-Record results and attach logs/screenshots to the release candidate. A test
-must not be marked as passed merely because the APK installed successfully.
+Do not mark a test as passed only because the APK compiles or installs. Attach device model, Android/WebView provider version, logs, and screenshots to the test result.

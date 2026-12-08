@@ -1,44 +1,33 @@
 # Trow roadmap
 
-## Phase 0 — reproducible foundation
-- [x] Choose a public Android extension-capable upstream.
-- [x] Pin Chromium / Vanadium inputs.
-- [x] Define Trow package ID: `com.browser.trow`.
-- [x] Add rebranding and build wrapper.
-- [ ] Complete first build on a capable Linux runner.
-- [ ] Verify package name, app label, signing, and both APK ABIs.
+## Phase 1 — WebView browser baseline
+- [x] Replace the full Chromium source-build path with a native Android Gradle app.
+- [x] Set Android 10 (API 29) as the minimum OS.
+- [x] Add URL/search navigation, home, back/forward, basic URL-based tabs, and downloads.
+- [x] Add private local storage for imported extension packages.
+- [x] Add userscript metadata parsing and URL match/exclude rules.
+- [x] Add ZIP/CRX parsing for a restricted JavaScript content-script subset.
+- [x] Add installation review, enable/disable, and remove controls.
+- [ ] Build and test the first APK on a real Android 10 device.
+- [ ] Validate userscript document-start behavior on multiple WebView provider versions.
+- [ ] Add file upload chooser, fullscreen media, bookmarks, history, and clear-data controls.
 
-## Phase 1 — usable browser baseline
-- [ ] Validate navigation, tabs, back/forward, reload, and downloads.
-- [ ] Validate bookmarks, history, permissions, private tabs, and data clearing.
-- [ ] Validate Chrome Web Store installation and extension lifecycle.
-- [ ] Validate Manifest V3 service workers, declarativeNetRequest, storage, scripting, and popup flows.
-- [ ] Test legacy Manifest V2 CRX compatibility separately and document its limitations.
-- [ ] Replace or remove remaining user-visible upstream branding.
-- [ ] Confirm extension helper component contents, permissions, and license.
+## Phase 2 — Extension compatibility
+- [ ] Add optional CSS content scripts with strict size limits.
+- [ ] Add a separately reviewed userscript API compatibility layer.
+- [ ] Add extension package update and export flows.
+- [ ] Add manifest and permission compatibility reporting before install.
+- [ ] Test a curated set of ZIP/CRX content-script packages.
+- [ ] Add isolated-world execution when supported and verified on the target WebView providers.
 
-## Phase 2 — Trow product layer
-- [ ] Establish Trow visual identity and polish the browser's Android UI.
-- [ ] Add a lightweight start page and configurable search engine.
-- [ ] Add per-site permissions and simple privacy controls.
-- [ ] Add import/export for bookmarks and browser settings.
-- [ ] Add clear, predictable download management.
-- [ ] Add accessibility, font scaling, tablet, and edge-to-edge checks.
-
-## Phase 3 — performance and hardening
-- [ ] Benchmark cold/warm launch, scrolling, memory, battery, and page load.
-- [ ] Tune renderer/tab lifecycle without weakening site isolation.
-- [ ] Measure extension impact; keep expensive add-ons user initiated.
-- [ ] Add automated smoke tests and release artifact scanning.
-- [ ] Add a Chromium/Vanadium security update monitor.
-- [ ] Publish a reproducible source bundle and signed release artifacts.
+## Phase 3 — UI and performance
+- [ ] Add a polished tab switcher and URL/session restoration.
+- [ ] Add configurable search engine, bookmarks, and history.
+- [ ] Add privacy controls and per-site settings.
+- [ ] Measure startup, scrolling, RAM, battery, and thermal behavior on Android 10 low-memory hardware.
+- [ ] Tune memory and cache settings based on device measurements.
+- [ ] Test accessibility, font scaling, keyboard behavior, and edge-to-edge layout.
 
 ## Release gate
 
-A release is not marked stable until:
-- both supported ABIs build;
-- install, update-over-install, and uninstall flows pass;
-- no blocker crashes are found in the test matrix;
-- extension install, disable, update, and remove flows pass;
-- privacy and permission flows pass;
-- the exact Chromium/Vanadium versions and source notices are published.
+Do not label Trow stable until the debug APK builds successfully, installs and browses reliably on Android 10, extension import and page matching pass on-device tests, and memory/battery behavior has been measured on a real device.
