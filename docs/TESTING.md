@@ -7,6 +7,11 @@ Android version, CPU ABI, RAM, free storage, Chromium version, and build SHA.
 - [ ] Fresh install succeeds.
 - [ ] App label is Trow.
 - [ ] Package ID is com.browser.trow.
+- [ ] Record minSdkVersion, targetSdkVersion, versionName, and native ABI from the APK.
+- [ ] Confirm the arm64 APK contains arm64-v8a native code.
+- [ ] Confirm the armeabi-v7a APK contains armeabi-v7a native code.
+- [ ] Verify APK signatures with apksigner and record the signer certificate SHA-256.
+- [ ] Confirm both ABI APKs use the same signing certificate.
 - [ ] Cold launch and warm launch complete without crash.
 - [ ] Install over a prior Trow build preserves data as intended.
 - [ ] Uninstall removes Trow-owned app data as expected.
