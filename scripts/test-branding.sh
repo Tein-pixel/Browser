@@ -11,7 +11,10 @@ CRX_FILE="$TMP_DIR/titanium.crx"
 
 mkdir -p "$PROJECT_DIR/scripts" "$PROJECT_DIR/branding" "$ENGINE_DIR/res" \
   "$ENGINE_DIR/chromium/src/chrome/android/java" "$ENGINE_DIR/chromium/src/chrome/app" \
-  "$ENGINE_DIR/chromium/src/build/config"
+  "$ENGINE_DIR/chromium/src/build/config" \
+  "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color" \
+  "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color-night" \
+  "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/drawable"
 
 cp "$ROOT_DIR/scripts/apply-branding.sh" "$PROJECT_DIR/scripts/apply-branding.sh"
 cp "$ROOT_DIR/branding/icon.svg" "$PROJECT_DIR/branding/icon.svg"
@@ -69,6 +72,28 @@ if (is_android) {
   platform_pak_locales = all_chrome_locales
 }
 EOF
+
+cat > "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color/toolbar_text_box_bg_color.xml" <<'EOF'
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:color="?attr/colorSurfaceContainerHigh"/>
+</selector>
+EOF
+
+cat > "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color-night/toolbar_text_box_bg_color.xml" <<'EOF'
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:color="?attr/colorSurfaceContainerHighest"/>
+</selector>
+EOF
+
+for drawable in modern_toolbar_text_box_background.xml modern_toolbar_input_field_background.xml; do
+  cat > "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/drawable/$drawable" <<'EOF'
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/toolbar_text_box_bg_color"/>
+    <size android:width="40dp" android:height="40dp"/>
+    <corners android:radius="24dp"/>
+</shape>
+EOF
+done
 
 cat > "$ENGINE_DIR/chromium/src/chrome/android/java/AndroidManifest.xml" <<'EOF'
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -129,6 +154,18 @@ bash "$PROJECT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 )
 grep -Fq 'platform_pak_locales = [ "en-US", "id" ]' \
   "$ENGINE_DIR/chromium/src/build/config/locales.gni"
+grep -Fq '#D9E9EFF7' \
+  "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color/toolbar_text_box_bg_color.xml"
+grep -Fq '#CC1C222B' \
+  "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color-night/toolbar_text_box_bg_color.xml"
+for drawable in modern_toolbar_text_box_background.xml modern_toolbar_input_field_background.xml; do
+  grep -Fq 'android:color="?attr/colorOutlineVariant"' \
+    "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/drawable/$drawable"
+done
+if grep -Fq 'BlurMaskFilter' "$ENGINE_DIR/patch.sh"; then
+  echo "[trow-test] ERROR: expensive blur layer must not be added to the browser toolbar" >&2
+  exit 1
+fi
 grep -Fq 'android:label="Trow"' \
   "$ENGINE_DIR/chromium/src/chrome/android/java/AndroidManifest.xml"
 grep -A1 'name="IDS_PRODUCT_NAME"' "$ENGINE_DIR/chromium/src/chrome/app/google_chrome_strings.grd" | grep -Fq 'Trow'
@@ -156,4 +193,4 @@ if (
   exit 1
 fi
 
-echo "[trow-test] branding, ARM64-only build, symbol stripping, locale trim, extension pin, checksum and repeatability passed"
+echo "[trow-test] branding, ARM64 build, glass omnibox, symbol stripping, locale trim, extension pin, checksum and repeatability passed"
