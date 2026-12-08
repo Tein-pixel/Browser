@@ -40,7 +40,7 @@ The optimized build produces one `arm64-v8a` APK plus an ARM64 App Bundle, subje
 
 - Lightweight regression tests run on every push and pull request.
 - A daily workflow checks pinned Titanium, official Chromium Android Stable, and helper-extension releases.
-- Build scripts verify source pins, package ID, app label, engine version, both ABI outputs, and the helper-extension checksum.
+- Build scripts verify pinned sources, package ID, app label, ARM64 APK ABI, APK/AAB signatures, and the helper-extension checksum.
 - See [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Product direction
