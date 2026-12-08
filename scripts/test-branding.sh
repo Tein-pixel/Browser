@@ -68,6 +68,7 @@ grep -Fq 'chrome_public_manifest_package = "com.browser.trow"' "$ENGINE_DIR/args
 grep -Fq 'releases/download/v0.0.1/titanium.crx' "$ENGINE_DIR/.gclient"
 grep -Fq 'TROW_BUILD_REPRODUCIBILITY_PATCH_BEGIN' "$ENGINE_DIR/build.sh"
 grep -Fq 'git reset --hard "$VERSION"' "$ENGINE_DIR/build.sh"
+grep -Fq '+refs/tags/$VERSION:refs/tags/$VERSION' "$ENGINE_DIR/build.sh"
 grep -Fq 'git am --abort 2>/dev/null || true' "$ENGINE_DIR/build.sh"
 RESET_LINE="$(grep -nF 'git reset --hard "$VERSION"' "$ENGINE_DIR/build.sh" | cut -d: -f1)"
 CHECKOUT_LINE="$(grep -nF 'git checkout "$VERSION"' "$ENGINE_DIR/build.sh" | cut -d: -f1)"
