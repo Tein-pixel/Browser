@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: "Build runner: ubuntu-latest for a trial, self-hosted for a provisioned Linux machine"
+        description: "Standard ubuntu-latest has only 14 GB disk and will fail preflight; choose self-hosted or a configured large runner with at least 100 GB free."
         required: true
         type: choice
         options:
