@@ -21,17 +21,26 @@ package_id = sys.argv[2]
 if not path.is_file():
     raise SystemExit(f"Missing GN args file: {path}")
 text = path.read_text(encoding="utf-8")
-pattern = r'(?m)^chrome_public_manifest_package\s*=\s*"[^"]+"$'
-updated, count = re.subn(
-    pattern,
-    f'chrome_public_manifest_package = "{package_id}"',
-    text,
-)
-if count != 1:
-    raise SystemExit(
-        f"Expected exactly one chrome_public_manifest_package setting in {path}; found {count}"
-    )
-path.write_text(updated, encoding="utf-8")
+
+settings = {
+    "chrome_public_manifest_package": f'"{package_id}"',
+    "target_cpu": '"arm64"',
+    "symbol_level": "0",
+    "blink_symbol_level": "0",
+    "v8_symbol_level": "0",
+}
+for key, value in settings.items():
+    pattern = re.compile(rf"(?m)^{re.escape(key)}\\s*=\\s*[^\\r\\n]+$")
+    updated, count = pattern.subn(f"{key} = {value}", text)
+    if count == 1:
+        text = updated
+    elif count == 0:
+        text = text.rstrip() + f"\\n{key} = {value}\\n"
+    else:
+        raise SystemExit(f"Expected at most one {key} setting in {path}; found {count}")
+
+path.write_text(text, encoding="utf-8")
+print("[trow] configured ARM64-only release with native debug symbols stripped")
 PY
 
 install -m 0644 "$ROOT_DIR/branding/icon.svg" "$ENGINE_DIR/res/icon.svg"
@@ -99,6 +108,14 @@ replacements = [
         "git config user.name \"Trow Build\"\n"
         "git config user.email \"trow-build@users.noreply.github.com\"\n"
         "cp $SCRIPT_DIR/.gclient ../.gclient",
+    ),
+    (
+        "autoninja -C out/Default chrome_public_apk\n"
+        "mv $(find out/Default/apks -name 'Chrome*.apk') out/tmp/$VERSION-armeabi-v7a.apk\n"
+        "sed -i 's/target_cpu = \\"arm\\"/target_cpu = \\"arm64\\"/' out/Default/args.gn\n"
+        "autoninja -C out/Default chrome_public_apk chrome_public_bundle",
+        "# TROW_ARM64_ONLY_BUILD\n"
+        "autoninja -C out/Default chrome_public_apk chrome_public_bundle",
     ),
 ]
 for old, new in replacements:
