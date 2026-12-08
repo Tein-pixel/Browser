@@ -1,0 +1,13 @@
+.build/
+build/
+out/
+chromium/
+depot_tools/
+*.jks
+*.keystore
+*.apk
+*.aab
+*.properties
+local.properties
+*.log
+.DS_Store
