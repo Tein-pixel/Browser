@@ -89,7 +89,7 @@ replacements = [
         "else\n"
         "    git remote add origin \"$CHROMIUM_SOURCE\"\n"
         "fi\n"
-        "git fetch --depth 1 \"$CHROMIUM_SOURCE\" +refs/tags/$VERSION:chromium_$VERSION",
+        "git fetch --depth 1 \"$CHROMIUM_SOURCE\" +refs/tags/$VERSION:refs/tags/$VERSION",
     ),
     (
         "git checkout $VERSION\ncp $SCRIPT_DIR/.gclient ../.gclient",
