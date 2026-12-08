@@ -34,7 +34,7 @@ This is not a standard Android Studio/Gradle project: the app is built through C
 3. Run **Actions → Trow Android Build → Run workflow**, or run `bash scripts/build-trow.sh` on Linux.
 4. Install the generated APK and complete the device test checklist in [docs/TESTING.md](docs/TESTING.md).
 
-The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successful upstream compilation. Lightweight project and branding regression tests run automatically on every push and pull request.
+The optimized build produces one `arm64-v8a` APK plus an ARM64 App Bundle, subject to successful upstream compilation. A 32-bit APK is not built for this 64-bit target. Lightweight project and branding regression tests run automatically on every push and pull request.
 
 ## Project quality controls
 
