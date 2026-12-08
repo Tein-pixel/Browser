@@ -157,7 +157,7 @@ for name, value in (
     ("IDS_SHORT_PRODUCT_NAME", "Trow"),
 ):
     pattern = re.compile(
-        rf'(<message\\b(?=[^>]*\\bname="{name}")[^>]*>).*?(</message>)',
+        rf'(<message\b(?=[^>]*\bname="{name}")[^>]*>).*?(</message>)',
         re.S,
     )
     updated, count = pattern.subn(
