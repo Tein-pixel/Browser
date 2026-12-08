@@ -1,0 +1,69 @@
+# Trow architecture
+
+## Build model
+
+Trow uses a pinned upstream source tree instead of embedding Android WebView.
+The upstream Chromium build contains the browser runtime and the extension
+patches. The wrapper in this repository fetches that source, applies Trow's
+small branding overlay, and invokes the upstream Android build.
+
+```text
+Trow repository
+  ├─ engine.lock                 pinned upstream revisions and app id
+  ├─ scripts/build-trow.sh       fetch, pin, brand, build, verify
+  ├─ scripts/apply-branding.sh   app id, app label, launcher icon
+  └─ branding/icon.svg           original Trow launcher mark
+          |
+          v
+Titanium Browser for Android
+  ├─ Vanadium patch series       security hardening over Chromium
+  ├─ Titanium patch series       mobile extension support and browser changes
+  ├─ Chromium source             Blink, V8, network stack, Android browser
+  └─ Android package             com.browser.trow
+          |
+          v
+Trow APKs (armeabi-v7a and arm64-v8a)
+```
+
+## Why not Android WebView
+
+Android WebView is a web rendering component. It does not provide a complete
+Chrome extension host, extension service worker lifecycle, Chrome Web Store
+installation flow, or the browser-side extension APIs that this project needs.
+A plain WebView wrapper would therefore fail the main product requirement.
+
+## Extension compatibility
+
+The upstream browser patch set documents:
+- installation from Chrome Web Store, Opera Add-ons, and Edge Add-ons;
+- loading unpacked extensions through `chrome://extensions` for development;
+- Manifest V2 compatibility;
+- extension toolbar and popup integration.
+
+Extension compatibility is not universal. An extension can still fail when it
+depends on unsupported desktop-only APIs, desktop UI assumptions, native
+messaging hosts, or services unavailable on Android. The acceptance tests must
+cover Manifest V3 and V2 samples separately.
+
+The bundled helper extension currently comes from the Titanium upstream build
+pipeline. It is an upstream component, not a Trow-authored extension. Its
+branding and responsibilities must be reviewed before a public Trow release.
+
+## Performance strategy
+
+Performance work must be evidence-led:
+1. Establish cold-start, warm-start, page-load, scroll, memory, and battery
+   baselines on at least one low-memory device and one modern device.
+2. Avoid adding background services, telemetry, sync, or always-on work without
+   a measured user benefit.
+3. Keep tab lifecycle, renderer process, cache, and extension costs visible in
+   profiling. Extensions are a user-controlled source of extra memory usage.
+4. Do not disable Chromium security features simply to improve benchmark scores.
+5. Re-run the device matrix after every Chromium or Vanadium update.
+
+## Update policy
+
+The versions in `engine.lock` are pinned. An upstream update is a deliberate
+change: update the source commit and matching Vanadium commit/tag together,
+build both ABIs, review upstream changes, then run all tests in
+[TESTING.md](TESTING.md). Do not track a moving `main` branch in release builds.
