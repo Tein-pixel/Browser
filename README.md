@@ -25,7 +25,7 @@ The current baseline is pinned to Titanium commit `b6a348897bff951d4990563c70085
 
 ## Build
 
-This is not a standard Android Studio/Gradle project: the app is built through Chromium's GN/Ninja toolchain and the supplied Bash scripts. The full Chromium build is resource-intensive. We recommend a Linux build machine with at least 32 GB RAM and 200 GB of free SSD space. A GitHub-hosted runner may run out of disk or memory; a suitably provisioned self-hosted runner is the safer choice for repeat builds.
+This is not a standard Android Studio/Gradle project: the app is built through Chromium's GN/Ninja toolchain and the supplied Bash scripts. The full Chromium build is resource-intensive. We recommend a Linux build machine with at least 32 GB RAM and 200 GB of free SSD space. The standard GitHub-hosted Linux runner has only 14 GB of SSD storage and cannot satisfy Chromium's 100 GB minimum. A provisioned larger or self-hosted Linux runner is required for the full APK build.
 
 1. Read [docs/BUILD.md](docs/BUILD.md).
 2. Configure the signing secrets described there.
@@ -38,7 +38,7 @@ The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successfu
 
 Trow's priorities are predictable behavior, low memory overhead, responsive navigation, safe defaults, and a usable mobile extension experience. Performance will be tuned from measurements on real devices; no browser can honestly promise zero bugs or zero lag on every Android device.
 
-Planned product features and release gates are tracked in [docs/ROADMAP.md](docs/ROADMAP.md). Technical decisions are recorded in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Planned product features and release gates are tracked in [docs/ROADMAP.md](docs/ROADMAP.md). Technical decisions are recorded in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Engine pin updates are monitored daily and documented in [docs/UPDATING.md](docs/UPDATING.md).
 
 ## Licensing and credits
 
