@@ -122,13 +122,12 @@ fi
 
 shopt -s nullglob
 ARM64_APKS=("$RELEASE_DIR"/*arm64-v8a.apk)
-ARMV7_APKS=("$RELEASE_DIR"/*armeabi-v7a.apk)
-if [[ ${#ARM64_APKS[@]} -ne 1 || ${#ARMV7_APKS[@]} -ne 1 ]]; then
-  echo "Expected one arm64-v8a APK and one armeabi-v7a APK in $RELEASE_DIR" >&2
-  printf 'Found: %s arm64, %s armv7\n' "${#ARM64_APKS[@]}" "${#ARMV7_APKS[@]}" >&2
+if [[ ${#ARM64_APKS[@]} -ne 1 ]]; then
+  echo "Expected exactly one arm64-v8a APK in $RELEASE_DIR" >&2
+  printf 'Found: %s arm64 APKs\n' "${#ARM64_APKS[@]}" >&2
   exit 1
 fi
-APKS=("${ARM64_APKS[0]}" "${ARMV7_APKS[0]}")
+APKS=("${ARM64_APKS[0]}")
 
 for apk in "${APKS[@]}"; do
   BADGING="$("$AAPT" dump badging "$apk")"
@@ -147,5 +146,5 @@ for apk in "${APKS[@]}"; do
   sha256sum "$apk"
 done
 
-echo "[trow] verified package ID, app label, engine version, and both Android ABIs"
+echo "[trow] verified package ID, app label, engine version, and ARM64 ABI"
 echo "[trow] artifacts: $RELEASE_DIR"
