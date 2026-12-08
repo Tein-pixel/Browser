@@ -13,14 +13,12 @@ The figures below are published ARM64 downloads checked on 8 December 2026. They
 | Titanium 158.0.8127.107 | 338,255,408 bytes (338.3 MB) | Chromium + Vanadium; Chrome Web Store and local CRX/ZIP extensions | Existing Trow base; relatively large |
 | Aerium 159.0.8154.35 build 479 | 185,717,889 bytes (185.7 MB) | Chromium; Chrome Web Store / CRX extensions | Best open-source size reference found; about 45% smaller than Titanium |
 | Lemur 2.7.6.041 | About 125–127 MB for a reported ARM64 split package | Chromium-based; Chrome and Edge extensions | Smaller download, but no usable public source/build pipeline was verified |
-| Strata 0.1.56 | 14,449,767 bytes (14.4 MB) | Android WebView; not a full Chrome-extension browser | Not compatible with Trow's core requirement |
 
 Sources:
 - [Titanium v158.0.8127.107 release](https://github.com/jqssun/android-titanium-browser/releases/tag/v158.0.8127.107)
 - [Aerium v159.0.8154.35 build 479 release](https://github.com/aerium-browser/aerium-browser-core/releases/tag/v159.0.8154.35-479)
 - [Aerium core source and build configuration](https://github.com/aerium-browser/aerium-browser-core)
 - [Lemur official site](https://lemurbrowser.com/)
-- [Strata source and releases](https://github.com/MarsInsanity/Browser/releases)
 
 The Aerium figure is a published app release, not a measurement of a Trow fork. A core-only Trow build may have a different size and UI; it must be built before comparing it fairly.
 
