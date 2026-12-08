@@ -1,0 +1,8 @@
+# Pinned browser engine inputs. Update intentionally, then run the full device test matrix.
+UPSTREAM_REPO="https://github.com/jqssun/android-titanium-browser.git"
+UPSTREAM_COMMIT="b6a348897bff951d4990563c700856784b9f8e1e"
+VANADIUM_COMMIT="5e0db42336624b5bd95c3f1985c9dc722c528543"
+VANADIUM_TAG="158.0.8127.107.0"
+CHROMIUM_VERSION="158.0.8127.107"
+TROW_PACKAGE_ID="com.browser.trow"
+TROW_APP_NAME="Trow"
