@@ -47,7 +47,7 @@ if [[ -z "${LOCAL_TEST_JKS:-}" || -z "${STORE_TEST_JKS:-}" ]]; then
   exit 2
 fi
 
-bash export TROW_EXTENSION_CRX="$ENGINE_DIR/extensions/dist/titanium.crx"
+export TROW_EXTENSION_CRX="$ENGINE_DIR/extensions/dist/titanium.crx"
 bash "$ROOT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 
 echo "[trow] building Chromium $CHROMIUM_VERSION for Android"
