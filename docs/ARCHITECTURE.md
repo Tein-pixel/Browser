@@ -70,6 +70,13 @@ Performance work must be evidence-led:
    profiling. Extensions are a user-controlled source of extra memory usage.
 4. Do not disable Chromium security features simply to improve benchmark scores.
 5. Re-run the device matrix after every Chromium or Vanadium update.
+6. Keep startup, tab restoration, and extension lifecycle behavior unchanged
+   unless profiling identifies a specific bottleneck and extension regression
+   tests pass after the change.
+7. Prefer native Chromium controls and restrained surfaces over decorative blur,
+   large gradients, heavy shadows, or continuous animation. Motion should be
+   short, purposeful, and respect Android's reduced-motion/accessibility
+   settings where supported.
 
 ## Update policy
 
