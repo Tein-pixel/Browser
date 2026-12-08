@@ -90,7 +90,7 @@ time. Subsequent builds can reuse the generated source/build tree in
    then add it to this repository or your organization.
 4. Open **Actions → Trow Android Build → Run workflow** and enter the runner's
    label (the default is `self-hosted`).
-5. Download the `trow-apks` artifact from the completed workflow run.
+5. Download the `trow-android-artifacts` artifact from the completed workflow run; it contains the signed ARM64 APK, App Bundle, and SHA-256 manifest.
 
 The bundled helper extension is pinned to v0.0.1 and its SHA-256 digest is
 checked during the build. To update it, change the version and digest in
