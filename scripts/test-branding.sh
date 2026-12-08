@@ -10,7 +10,8 @@ ENGINE_DIR="$TMP_DIR/engine"
 CRX_FILE="$TMP_DIR/titanium.crx"
 
 mkdir -p "$PROJECT_DIR/scripts" "$PROJECT_DIR/branding" "$ENGINE_DIR/res" \
-  "$ENGINE_DIR/chromium/src/chrome/android/java" "$ENGINE_DIR/chromium/src/chrome/app"
+  "$ENGINE_DIR/chromium/src/chrome/android/java" "$ENGINE_DIR/chromium/src/chrome/app" \\
+  "$ENGINE_DIR/chromium/src/build/config"
 
 cp "$ROOT_DIR/scripts/apply-branding.sh" "$PROJECT_DIR/scripts/apply-branding.sh"
 cp "$ROOT_DIR/branding/icon.svg" "$PROJECT_DIR/branding/icon.svg"
@@ -50,6 +51,12 @@ EOF
 cat > "$ENGINE_DIR/patch.sh" <<'EOF'
 #!/bin/bash
 # Upstream placeholder. Trow appends its checked branding patch below.
+EOF
+
+cat > "$ENGINE_DIR/chromium/src/build/config/locales.gni" <<'EOF'
+if (is_android) {
+  platform_pak_locales = all_chrome_locales
+}
 EOF
 
 cat > "$ENGINE_DIR/chromium/src/chrome/android/java/AndroidManifest.xml" <<'EOF'
@@ -99,6 +106,8 @@ bash "$PROJECT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
   cd "$ENGINE_DIR/chromium/src"
   bash "$ENGINE_DIR/patch.sh"
 )
+grep -Fq 'platform_pak_locales = [ "en-US", "id" ]' \
+  "$ENGINE_DIR/chromium/src/build/config/locales.gni"
 grep -Fq 'android:label="Trow"' \
   "$ENGINE_DIR/chromium/src/chrome/android/java/AndroidManifest.xml"
 grep -A1 'name="IDS_PRODUCT_NAME"' "$ENGINE_DIR/chromium/src/chrome/app/google_chrome_strings.grd" | grep -Fq 'Trow'
@@ -126,4 +135,4 @@ if (
   exit 1
 fi
 
-echo "[trow-test] branding, package ID, extension pin, checksum and repeatability passed"
+echo "[trow-test] branding, package ID, locale trim, extension pin, checksum and repeatability passed"
