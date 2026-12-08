@@ -25,11 +25,11 @@ The current baseline is pinned to Titanium commit `b6a348897bff951d4990563c70085
 
 ## Build
 
-The full Chromium build is resource-intensive. Use a Linux build machine with at least 32 GB RAM recommended and 200 GB of free disk space recommended. A GitHub-hosted runner may run out of disk or memory; a suitably provisioned self-hosted runner is the safer choice for repeat builds.
+The full Chromium build is resource-intensive. We recommend a Linux build machine with at least 32 GB RAM and 200 GB of free SSD space. A GitHub-hosted runner may run out of disk or memory; a suitably provisioned self-hosted runner is the safer choice for repeat builds.
 
 1. Read [docs/BUILD.md](docs/BUILD.md).
 2. Configure the signing secrets described there.
-3. Run **Actions → Trow Android Build → Run workflow**, or run `scripts/build-trow.sh` on Linux.
+3. Run **Actions → Trow Android Build → Run workflow**, or run `bash scripts/build-trow.sh` on Linux.
 4. Install the generated APK and complete the device test checklist in [docs/TESTING.md](docs/TESTING.md).
 
 The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successful upstream compilation.
