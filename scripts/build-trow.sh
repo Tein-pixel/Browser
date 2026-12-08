@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Keep generated signing material readable only by the build user.
+umask 077
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=../engine.lock
@@ -7,8 +9,9 @@ source "$ROOT_DIR/engine.lock"
 export TITANIUM_EXTENSION_SHA256 TITANIUM_EXTENSION_VERSION
 
 BUILD_DIR="${TROW_BUILD_DIR:-$ROOT_DIR/.build}"
-ENGINE_DIR="$BUILD_DIR/engine"
 mkdir -p "$BUILD_DIR"
+BUILD_DIR="$(cd "$BUILD_DIR" && pwd)"
+ENGINE_DIR="$BUILD_DIR/engine"
 
 # Chromium's supported Android build host is Linux x86-64. Fail early before
 # downloading the very large Chromium checkout when the runner is undersized.
@@ -22,6 +25,14 @@ if [[ "$ROOT_DIR" == *" "* || "$BUILD_DIR" == *" "* ]]; then
 fi
 MIN_RAM_GB="${TROW_MIN_RAM_GB:-8}"
 MIN_FREE_GB="${TROW_MIN_FREE_GB:-100}"
+[[ "$MIN_RAM_GB" =~ ^[1-9][0-9]*$ ]] || {
+  echo "[trow] TROW_MIN_RAM_GB must be a positive integer." >&2
+  exit 2
+}
+[[ "$MIN_FREE_GB" =~ ^[1-9][0-9]*$ ]] || {
+  echo "[trow] TROW_MIN_FREE_GB must be a positive integer." >&2
+  exit 2
+}
 if [[ ! -r /proc/meminfo ]]; then
   echo "[trow] Cannot read /proc/meminfo to verify build memory." >&2
   exit 2
@@ -38,6 +49,14 @@ if [[ -z "$AVAILABLE_GB" || "$AVAILABLE_GB" -lt "$MIN_FREE_GB" ]]; then
 fi
 if [[ -z "${LOCAL_TEST_JKS:-}" || -z "${STORE_TEST_JKS:-}" ]]; then
   echo "Set LOCAL_TEST_JKS and STORE_TEST_JKS before the build. See docs/BUILD.md." >&2
+  exit 2
+fi
+if ! printf '%s' "$LOCAL_TEST_JKS" | base64 --decode >/dev/null 2>&1; then
+  echo "[trow] LOCAL_TEST_JKS is not valid base64." >&2
+  exit 2
+fi
+if ! printf '%s' "$STORE_TEST_JKS" | base64 --decode >/dev/null 2>&1; then
+  echo "[trow] STORE_TEST_JKS is not valid base64." >&2
   exit 2
 fi
 
@@ -98,6 +117,20 @@ fi
 export TROW_EXTENSION_CRX="$ENGINE_DIR/extensions/dist/titanium.crx"
 bash "$ROOT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 
+cleanup_signing_material() {
+  local exit_code=$?
+  trap - EXIT INT TERM HUP
+  if [[ -d "$ENGINE_DIR/keys" ]]; then
+    rm -f -- "$ENGINE_DIR/keys/local.properties" "$ENGINE_DIR/keys/test.jks"
+    rmdir "$ENGINE_DIR/keys" 2>/dev/null || true
+  fi
+  exit "$exit_code"
+}
+trap cleanup_signing_material EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+
 echo "[trow] building Chromium $CHROMIUM_VERSION for Android"
 # Avoid accidentally accepting an APK left by an earlier failed build.
 rm -f "$ENGINE_DIR/chromium/src/out/release/"*.apk "$ENGINE_DIR/chromium/src/out/release/"*.aab
@@ -119,6 +152,11 @@ if [[ -z "$AAPT" || ! -x "$AAPT" ]]; then
   echo "Could not find Android aapt under $SDK_DIR/build-tools" >&2
   exit 1
 fi
+APKSIGNER="$(find "$SDK_DIR/build-tools" -type f -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+if [[ -z "$APKSIGNER" || ! -x "$APKSIGNER" ]]; then
+  echo "Could not find Android apksigner under $SDK_DIR/build-tools" >&2
+  exit 1
+fi
 
 shopt -s nullglob
 ARM64_APKS=("$RELEASE_DIR"/*arm64-v8a.apk)
@@ -129,22 +167,45 @@ if [[ ${#ARM64_APKS[@]} -ne 1 ]]; then
 fi
 APKS=("${ARM64_APKS[0]}")
 
-for apk in "${APKS[@]}"; do
-  BADGING="$("$AAPT" dump badging "$apk")"
-  grep -Fq "package: name='$TROW_PACKAGE_ID'" <<< "$BADGING" || {
+verify_apk() {
+  local apk="$1"
+  local expected_abi="$2"
+  local badging
+
+  [[ -s "$apk" ]] || {
+    echo "APK is missing or empty: $apk" >&2
+    exit 1
+  }
+
+  badging="$("$AAPT" dump badging "$apk")"
+  grep -Fq "package: name='$TROW_PACKAGE_ID'" <<< "$badging" || {
     echo "Unexpected package ID in $apk" >&2
     exit 1
   }
-  grep -Fq "application-label:'$TROW_APP_NAME'" <<< "$BADGING" || {
+  grep -Fq "application-label:'$TROW_APP_NAME'" <<< "$badging" || {
     echo "Unexpected application label in $apk" >&2
     exit 1
   }
-  grep -Fq "versionName='$CHROMIUM_VERSION'" <<< "$BADGING" || {
+  grep -Fq "versionName='$CHROMIUM_VERSION'" <<< "$badging" || {
     echo "Unexpected engine version in $apk" >&2
     exit 1
   }
-  sha256sum "$apk"
-done
+  grep -Fq "native-code: '$expected_abi'" <<< "$badging" || {
+    echo "Expected native ABI $expected_abi was not found in $apk" >&2
+    echo "$badging" | grep -F 'native-code:' >&2 || true
+    exit 1
+  }
 
-echo "[trow] verified package ID, app label, engine version, and ARM64 ABI"
+  "$APKSIGNER" verify --verbose "$apk" >/dev/null || {
+    echo "APK signature verification failed: $apk" >&2
+    exit 1
+  }
+
+  echo "[trow] verified $expected_abi: $(basename "$apk")"
+  sha256sum "$apk"
+}
+
+verify_apk "${ARM64_APKS[0]}" "arm64-v8a"
+
+echo "[trow] verified package ID, app label, engine version, APK signature, and ARM64 ABI"
 echo "[trow] artifacts: $RELEASE_DIR"
