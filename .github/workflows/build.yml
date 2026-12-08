@@ -4,13 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: "Standard ubuntu-latest has only 14 GB disk and will fail preflight; choose self-hosted or a configured large runner with at least 100 GB free."
+        description: "Runner label. Standard ubuntu-latest has only 14 GB disk and fails the Chromium preflight; use self-hosted or a large Linux x64 runner."
         required: true
-        type: choice
-        options:
-          - ubuntu-latest
-          - self-hosted
-        default: ubuntu-latest
+        type: string
+        default: self-hosted
 
 permissions:
   contents: read
