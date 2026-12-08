@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="trow_bg">#080D14</color>
+    <color name="trow_surface">#111A27</color>
+    <color name="trow_glass">#CC172331</color>
+    <color name="trow_outline">#3D607C</color>
+    <color name="trow_text">#F2F6FC</color>
+    <color name="trow_muted">#9BAABD</color>
+    <color name="trow_accent">#9BB8FF</color>
+    <color name="trow_progress">#9BB8FF</color>
+</resources>

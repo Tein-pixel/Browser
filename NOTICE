@@ -1,39 +1,15 @@
 Trow third-party notices
 ========================
 
-Trow is an independent Android browser project. Its initial browser engine and
-extension implementation are derived from the following open-source projects.
+Trow is an independent Android browser application maintained in this repository.
 
-Titanium Browser for Android
-- Source: https://github.com/jqssun/android-titanium-browser
-- License: GNU General Public License version 2
-- Copyright and contributor notices remain with the upstream source.
+Runtime dependencies:
+- AndroidX AppCompat and AndroidX Core: Apache License 2.0.
+- AndroidX WebKit: Apache License 2.0.
+- Android System WebView is provided and updated by the Android device vendor or system image; it is not bundled as a Trow binary.
 
-Titanium Extension for Android
-- Source: https://github.com/jqssun/android-titanium-extension/tree/ae324ca7c199348f6c4c20bf15474097900b5b91
-- Release asset: v0.0.1 titanium.crx (SHA-256 recorded in engine.lock)
-- License: GNU General Public License version 2
-- Copyright and contributor notices remain with the upstream source.
+The Android SDK, Android Gradle Plugin, Kotlin Gradle Plugin, and Gradle are build-time tools and are not bundled in the application APK. Their respective licenses remain with their upstream projects.
 
-Vanadium
-- Source: https://github.com/GrapheneOS/Vanadium
-- License: GNU General Public License version 2
-- Copyright GrapheneOS and contributors.
+Trow application source in this repository is distributed under the GNU General Public License version 2.0 as recorded in LICENSE. Keep all third-party notices with redistributed dependencies and follow their license terms.
 
-Chromium
-- Source: https://chromium.googlesource.com/chromium/src
-- License: BSD 3-Clause for Chromium source unless a source file states otherwise.
-- Copyright The Chromium Authors and respective contributors.
-
-Trow changes
------------
-Trow branding, package identifier, build scripts, and documentation are maintained
-in this repository. Changes to upstream-derived files are identified in the
-corresponding patch/build overlay. Do not remove upstream copyright or license
-headers when changing source files.
-
-Trademarks
-----------
-Trow is not affiliated with, endorsed by, or sponsored by Google, the Chromium
-project, GrapheneOS, or the Titanium Browser maintainers. Their names and logos
-remain the property of their respective owners.
+Trow is not affiliated with Google, Android, or the Chromium project.

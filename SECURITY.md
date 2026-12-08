@@ -1,33 +1,32 @@
 # Security policy
 
-Trow is a browser project, so security reports should include enough detail to
-reproduce the problem without exposing real user data.
+Trow is a browser that executes web content. Treat imported scripts and extension packages as untrusted code.
 
 ## Reporting
 
-For vulnerabilities in Trow-specific code, use GitHub's **Security → Advisories**
-private reporting flow when it is enabled for this repository. Do not publish
-unpatched vulnerabilities, exploit code, personal data, session cookies, or
-private signing material in public issues.
+For Trow-specific vulnerabilities, use GitHub's **Security → Advisories** private reporting flow when it is enabled for this repository. Do not publish session cookies, personal data, private signing material, or unpatched vulnerabilities in public issues.
 
-For issues in the underlying Chromium, Vanadium, Titanium, or helper-extension
-source, follow the responsible upstream project's security reporting process.
-Trow's pinned revisions are listed in `engine.lock`.
+For vulnerabilities in Android System WebView, AndroidX WebKit, or other third-party dependencies, follow the responsible upstream project's security reporting process.
 
-## Release handling
+## Extension import model
 
-- Track upstream Chromium/Titanium releases and review Vanadium security patches.
-- Keep source revisions pinned; do not ship an unreviewed moving branch.
-- Verify the downloaded helper extension against the SHA-256 digest in
-  `engine.lock`.
-- Do not weaken site isolation, sandboxing, certificate validation, or
-  permission prompts to improve benchmark results.
-- Test private browsing, permissions, extension installation, and downloads
-  before release.
+- Imported userscripts and ZIP/CRX content scripts execute with access to the matched page's DOM and page JavaScript context.
+- Trow asks for explicit user approval before installing imported code.
+- Trow does not expose an unrestricted JavaScript-to-native bridge to arbitrary websites.
+- Imported content scripts receive no Chrome extension APIs, Android permissions, or extension host permission grants.
+- The current CRX importer extracts a ZIP payload but does not cryptographically verify the CRX publisher signature. Treat CRX files like unverified archives and import only from sources you trust.
+- ZIP/CRX extraction is size-limited and rejects unsafe relative paths.
 
-## Signing keys
+## Browser security
 
-Never commit JKS/keystore files, signing passwords, local.properties, or
-base64-encoded signing secrets. Rotate a signing key only as a deliberate
-release-management decision because Android will reject updates signed by a
-different key.
+- Keep local file and content access disabled for web pages.
+- Keep mixed content blocked.
+- Keep Safe Browsing enabled where provided by the Android WebView implementation.
+- Do not ignore certificate errors or weaken platform TLS validation.
+- Do not add broad native bridges to make extension APIs appear compatible.
+
+## Dependency and release handling
+
+Review AndroidX, Android Gradle Plugin, Kotlin, Gradle, and system WebView provider updates. Keep dependencies pinned to reviewed versions and rerun the build and device test checklist before releases.
+
+Never commit JKS/keystore files, signing passwords, local.properties, or base64-encoded signing secrets.
