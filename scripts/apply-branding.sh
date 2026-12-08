@@ -144,6 +144,33 @@ source = source[:match.start()] + tag_new + source[match.end():]
 manifest.write_text(source, encoding="utf-8")
 print("[trow] set Android application label to Trow")
 TROW_PY
+python3 - <<'TROW_PRODUCT' || exit 1
+from pathlib import Path
+import re
+
+path = Path("chrome/app/google_chrome_strings.grd")
+if not path.is_file():
+    raise SystemExit(f"Missing Chromium product strings: {path}")
+source = path.read_text(encoding="utf-8")
+for name, value in (
+    ("IDS_PRODUCT_NAME", "Trow"),
+    ("IDS_SHORT_PRODUCT_NAME", "Trow"),
+):
+    pattern = re.compile(
+        rf'(<message\\b(?=[^>]*\\bname="{name}")[^>]*>).*?(</message>)',
+        re.S,
+    )
+    updated, count = pattern.subn(
+        lambda match: match.group(1) + "\\n          " + value + "\\n        " + match.group(2),
+        source,
+        count=1,
+    )
+    if count != 1:
+        raise SystemExit(f"Expected exactly one {name} message in {path}; found {count}")
+    source = updated
+path.write_text(source, encoding="utf-8")
+print("[trow] set Chromium product names to Trow")
+TROW_PRODUCT
 python3 - <<'TROW_VERIFY' || exit 1
 from pathlib import Path
 import hashlib
