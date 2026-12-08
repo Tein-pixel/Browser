@@ -1,9 +1,9 @@
 # Updating Trow's browser engine
 
 Trow tracks a tested Titanium release rather than a moving branch. A daily
-GitHub Actions workflow compares the pinned release with the latest public
-Titanium release and writes a warning to the workflow summary when a newer
-release appears.
+GitHub Actions workflow compares the pin with the latest public Titanium
+release, the official Chromium Android Stable version reported by ChromiumDash,
+and the latest helper-extension release. It also runs when engine pins change.
 
 ## Manual update procedure
 
