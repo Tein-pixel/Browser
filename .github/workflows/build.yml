@@ -30,6 +30,12 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Check Trow shell scripts
+        shell: bash
+        run: |
+          bash -n engine.lock
+          bash -n scripts/build-trow.sh
+          bash -n scripts/apply-branding.sh
       - name: Build Trow
         shell: bash
         env:
