@@ -69,6 +69,10 @@ import sys
 
 path = Path(sys.argv[1])
 text = path.read_text(encoding="utf-8")
+marker = "# TROW_BUILD_REPRODUCIBILITY_PATCH_BEGIN"
+if marker in text:
+    print("[trow] upstream build reproducibility patch already present")
+    raise SystemExit(0)
 replacements = [
     (
         "git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git",
@@ -100,6 +104,7 @@ for old, new in replacements:
     if count != 1:
         raise SystemExit(f"Expected one upstream build fragment in {path}; found {count}: {old!r}")
     text = text.replace(old, new, 1)
+text = marker + "\\n" + text
 path.write_text(text, encoding="utf-8")
 print("[trow] hardened upstream build script for repeatable builds")
 PY
