@@ -1,1 +1,45 @@
-# Browser
+# Trow
+
+**Trow** is an Android-only Chromium browser project with Chrome extension support.
+
+| Setting | Value |
+|---|---|
+| App name | Trow |
+| Android application ID | `com.browser.trow` |
+| Platform | Android only |
+| Browser engine | Chromium + Vanadium hardening |
+| Extension layer | Titanium upstream extension patches |
+| Current pinned engine | Chromium `158.0.8127.107` |
+
+## Project status
+
+This repository is at the **engine bootstrap / rebranding** stage. It contains the reproducible build wrapper and branding overlay. It does not contain a prebuilt APK yet. The first build must complete successfully and then be tested on real Android devices before Trow can be called stable.
+
+## Why this foundation
+
+Trow starts from the public [Titanium Browser for Android](https://github.com/jqssun/android-titanium-browser) source because it already integrates the Chromium extension patches, Android browser build, and install flows. Its documented extension routes include the Chrome Web Store, Opera Add-ons, Edge Add-ons, and developer-mode unpacked extensions. The upstream also documents Manifest V2 support. See [upstream implementation notes](https://github.com/jqssun/android-titanium-browser#usage).
+
+The current baseline is pinned to Titanium commit `b6a348897bff951d4990563c700856784b9f8e1e`, with Vanadium `158.0.8127.107.0`. The matching Chromium stable version is `158.0.8127.107`. Pins are kept in [engine.lock](engine.lock) so builds do not silently change when an upstream branch moves.
+
+## Build
+
+The full Chromium build is resource-intensive. Use a Linux build machine with at least 32 GB RAM recommended and 200 GB of free disk space recommended. A GitHub-hosted runner may run out of disk or memory; a suitably provisioned self-hosted runner is the safer choice for repeat builds.
+
+1. Read [docs/BUILD.md](docs/BUILD.md).
+2. Configure the signing secrets described there.
+3. Run **Actions → Trow Android Build → Run workflow**, or run `scripts/build-trow.sh` on Linux.
+4. Install the generated APK and complete the device test checklist in [docs/TESTING.md](docs/TESTING.md).
+
+The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successful upstream compilation.
+
+## Product direction
+
+Trow's priorities are predictable behavior, low memory overhead, responsive navigation, safe defaults, and a usable mobile extension experience. Performance will be tuned from measurements on real devices; no browser can honestly promise zero bugs or zero lag on every Android device.
+
+Planned product features and release gates are tracked in [docs/ROADMAP.md](docs/ROADMAP.md). Technical decisions are recorded in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Licensing and credits
+
+The browser is based on GPL-2.0 upstream work. Trow's build wrapper and modifications are distributed under GPL-2.0-only. Chromium retains its upstream BSD-3-Clause licensing and Vanadium/Titanium notices must remain with redistributed source and binaries. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+Trow is an independent project. It is not affiliated with or endorsed by GrapheneOS, Chromium, Google, or the Titanium maintainers.
