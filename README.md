@@ -34,6 +34,13 @@ This is not a standard Android Studio/Gradle project: the app is built through C
 
 The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successful upstream compilation. Lightweight project and branding regression tests run automatically on every push and pull request.
 
+## Project quality controls
+
+- Lightweight regression tests run on every push and pull request.
+- A daily workflow checks whether the pinned Chromium/Titanium or helper-extension release is out of date.
+- Build scripts verify source pins, package ID, app label, engine version, both ABI outputs, and the helper-extension checksum.
+- See [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Product direction
 
 Trow's priorities are predictable behavior, low memory overhead, responsive navigation, safe defaults, and a usable mobile extension experience. Performance will be tuned from measurements on real devices; no browser can honestly promise zero bugs or zero lag on every Android device.
