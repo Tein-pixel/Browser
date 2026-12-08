@@ -1,12 +1,18 @@
 # Trow test checklist
 
 Use at least one low-memory Android phone and one newer Android device. Record
-Android version, CPU ABI, RAM, free storage, Chromium version, and build SHA.
+Android version/API level, CPU ABI, RAM, free storage, Chromium version, and
+build SHA. Do not claim Android-version support until the APK minSdkVersion has
+been checked and installation has been tested on that API level.
 
 ## Install and startup
 - [ ] Fresh install succeeds.
 - [ ] App label is Trow.
 - [ ] Package ID is com.browser.trow.
+- [ ] Record minSdkVersion, targetSdkVersion, and versionName from the APK.
+- [ ] Confirm the APK contains arm64-v8a native code.
+- [ ] Verify the APK signature with apksigner.
+- [ ] Verify the App Bundle signature with jarsigner.
 - [ ] Cold launch and warm launch complete without crash.
 - [ ] Install over a prior Trow build preserves data as intended.
 - [ ] Uninstall removes Trow-owned app data as expected.
