@@ -55,6 +55,14 @@ Use the same passwords in `local.properties` that you entered in `keytool`.
 - `LOCAL_TEST_JKS`: base64 of the properties file above.
 - `STORE_TEST_JKS`: base64 of the persistent JKS keystore.
 
+The wrapper validates both base64 values before cloning Chromium. It uses a
+restrictive file-creation mask and removes the decoded
+`.build/engine/keys/local.properties` and `.build/engine/keys/test.jks`
+after the build exits, including handled failures and interruptions. A forced
+runner shutdown or host power loss cannot run shell cleanup, so use an isolated
+or disposable build runner and check that the keys directory is empty before
+reusing a machine.
+
 On Linux, encode without line wraps:
 
 ```bash
@@ -100,9 +108,12 @@ The build wrapper looks for the generated APKs under:
 .build/engine/chromium/src/out/release/
 ```
 
-It verifies that the single ARM64 APK package name is `com.browser.trow`,
-that the launcher label is `Trow`, and that the engine version matches the pin.
-It then prints the APK SHA-256 checksum.
+It verifies that the ARM64 APK is non-empty, has package name
+`com.browser.trow`, launcher label `Trow`, the pinned engine version, and
+`arm64-v8a` native code. It verifies the APK signature with Android
+`apksigner` and the ARM64 App Bundle signature with `jarsigner` before
+printing SHA-256 checksums. A successful compile without these checks is not
+considered a successful Trow build.
 
 ## Reproducibility
 
