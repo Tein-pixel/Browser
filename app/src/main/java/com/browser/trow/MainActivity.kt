@@ -333,6 +333,10 @@ class MainActivity : AppCompatActivity() {
                     .setNegativeButton("Batal", null)
                     .setPositiveButton("Hapus") { _, _ ->
                         store.remove(extension.id)
+                        val activeUrl = webView?.url
+                        if (!activeUrl.isNullOrBlank() && activeUrl.startsWith("http") && activeUrl != HOME_URL) {
+                            loadAddress(activeUrl)
+                        }
                         Toast.makeText(this, "Ekstensi dihapus.", Toast.LENGTH_SHORT).show()
                     }
                     .show()

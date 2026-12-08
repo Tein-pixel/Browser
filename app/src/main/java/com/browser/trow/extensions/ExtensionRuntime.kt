@@ -112,10 +112,14 @@ class ExtensionRuntime(private val store: ExtensionStore) {
             ?: throw IllegalArgumentException("Match pattern tidak didukung: $pattern")
         val scheme = if (parsed.groupValues[1] == "*") "https?" else parsed.groupValues[1]
         val host = parsed.groupValues[2]
+        val validHost = host == "*" ||
+            (host.startsWith("*.") && host.drop(2).matches(Regex("(?i)[a-z0-9.-]+"))) ||
+            (!host.contains("*") && host.matches(Regex("(?i)[a-z0-9.-]+")))
+        require(validHost) { "Host match pattern tidak valid: $host" }
         val hostRegex = when {
-            host == "*" -> "[^/]+"
-            host.startsWith("*.") -> "(?:[^/]+\\.)?${escapeRegex(host.substring(2))}"
-            else -> escapeRegex(host)
+            host == "*" -> "[^/:]+(?::\\d+)?"
+            host.startsWith("*.") -> "(?:[^/:]+\\.)?${escapeRegex(host.substring(2))}(?::\\d+)?"
+            else -> "${escapeRegex(host)}(?::\\d+)?"
         }
         val pathRegex = buildString {
             parsed.groupValues[3].forEach { ch ->
