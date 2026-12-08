@@ -46,13 +46,63 @@ version = sys.argv[2]
 old = "https://github.com/jqssun/android-titanium-extension/releases/latest/download/titanium.crx"
 new = f"https://github.com/jqssun/android-titanium-extension/releases/download/{version}/titanium.crx"
 text = path.read_text(encoding="utf-8")
-if text.count(old) != 1:
-    raise SystemExit(f"Expected one mutable extension URL in {path}")
-path.write_text(text.replace(old, new), encoding="utf-8")
+old_count = text.count(old)
+new_count = text.count(new)
+if old_count == 1 and new_count == 0:
+    text = text.replace(old, new)
+elif old_count == 0 and new_count == 1:
+    pass  # Already pinned: make the overlay safely repeatable.
+else:
+    raise SystemExit(
+        f"Expected exactly one old or pinned extension URL in {path}; "
+        f"found old={old_count}, pinned={new_count}"
+    )
+path.write_text(text, encoding="utf-8")
 PY
 grep -Fq "releases/download/${TITANIUM_EXTENSION_VERSION}/titanium.crx" "$ENGINE_DIR/.gclient"
 
 
+# Make the upstream build script repeatable on persistent build machines.
+python3 - "$ENGINE_DIR/build.sh" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text(encoding="utf-8")
+replacements = [
+    (
+        "git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git",
+        "if [ ! -d depot_tools/.git ]; then\n"
+        "    git clone --depth 1 https://chromium.googlesource.com/chromium/tools/depot_tools.git depot_tools\n"
+        "fi",
+    ),
+    (
+        "git init\ngit remote add origin $CHROMIUM_SOURCE\ngit fetch --depth 1 $CHROMIUM_SOURCE +refs/tags/$VERSION:chromium_$VERSION",
+        "git init\n"
+        "if git remote get-url origin >/dev/null 2>&1; then\n"
+        "    git remote set-url origin \"$CHROMIUM_SOURCE\"\n"
+        "else\n"
+        "    git remote add origin \"$CHROMIUM_SOURCE\"\n"
+        "fi\n"
+        "git fetch --depth 1 \"$CHROMIUM_SOURCE\" +refs/tags/$VERSION:chromium_$VERSION",
+    ),
+    (
+        "git checkout $VERSION\ncp $SCRIPT_DIR/.gclient ../.gclient",
+        "git checkout \"$VERSION\"\n"
+        "git reset --hard \"$VERSION\"\n"
+        "git config user.name \"Trow Build\"\n"
+        "git config user.email \"trow-build@users.noreply.github.com\"\n"
+        "cp $SCRIPT_DIR/.gclient ../.gclient",
+    ),
+]
+for old, new in replacements:
+    count = text.count(old)
+    if count != 1:
+        raise SystemExit(f"Expected one upstream build fragment in {path}; found {count}: {old!r}")
+    text = text.replace(old, new, 1)
+path.write_text(text, encoding="utf-8")
+print("[trow] hardened upstream build script for repeatable builds")
+PY
 PATCH_FILE="$ENGINE_DIR/patch.sh"
 if [[ ! -f "$PATCH_FILE" ]]; then
   echo "Missing upstream patch script: $PATCH_FILE" >&2
