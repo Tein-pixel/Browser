@@ -30,12 +30,12 @@ settings = {
     "v8_symbol_level": "0",
 }
 for key, value in settings.items():
-    pattern = re.compile(rf"(?m)^{re.escape(key)}\\s*=\\s*[^\\r\\n]+$")
+    pattern = re.compile(rf"(?m)^{re.escape(key)}\s*=\s*[^\r\n]+$")
     updated, count = pattern.subn(f"{key} = {value}", text)
     if count == 1:
         text = updated
     elif count == 0:
-        text = text.rstrip() + f"\\n{key} = {value}\\n"
+        text = text.rstrip() + f"\n{key} = {value}\n"
     else:
         raise SystemExit(f"Expected at most one {key} setting in {path}; found {count}")
 
