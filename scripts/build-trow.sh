@@ -4,6 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # shellcheck source=../engine.lock
 source "$ROOT_DIR/engine.lock"
+export TITANIUM_EXTENSION_SHA256 TITANIUM_EXTENSION_VERSION
 
 BUILD_DIR="${TROW_BUILD_DIR:-$ROOT_DIR/.build}"
 ENGINE_DIR="$BUILD_DIR/engine"
@@ -46,6 +47,7 @@ if [[ -z "${LOCAL_TEST_JKS:-}" || -z "${STORE_TEST_JKS:-}" ]]; then
   exit 2
 fi
 
+bash export TROW_EXTENSION_CRX="$ENGINE_DIR/extensions/dist/titanium.crx"
 bash "$ROOT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 
 echo "[trow] building Chromium $CHROMIUM_VERSION for Android"
