@@ -10,7 +10,7 @@ ENGINE_DIR="$TMP_DIR/engine"
 CRX_FILE="$TMP_DIR/titanium.crx"
 
 mkdir -p "$PROJECT_DIR/scripts" "$PROJECT_DIR/branding" "$ENGINE_DIR/res" \
-  "$ENGINE_DIR/chromium/src/chrome/android/java" "$ENGINE_DIR/chromium/src/chrome/app" \\
+  "$ENGINE_DIR/chromium/src/chrome/android/java" "$ENGINE_DIR/chromium/src/chrome/app" \
   "$ENGINE_DIR/chromium/src/build/config"
 
 cp "$ROOT_DIR/scripts/apply-branding.sh" "$PROJECT_DIR/scripts/apply-branding.sh"
