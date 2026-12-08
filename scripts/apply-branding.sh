@@ -117,6 +117,11 @@ replacements = [
         "# TROW_ARM64_ONLY_BUILD\n"
         "autoninja -C out/Default chrome_public_apk chrome_public_bundle",
     ),
+    (
+        "sign_apk out/tmp/$VERSION-armeabi-v7a.apk out/release/$VERSION-armeabi-v7a.apk\n"
+        "sign_apk out/tmp/$VERSION-arm64-v8a.apk out/release/$VERSION-arm64-v8a.apk",
+        "sign_apk out/tmp/$VERSION-arm64-v8a.apk out/release/$VERSION-arm64-v8a.apk",
+    ),
 ]
 for old, new in replacements:
     count = text.count(old)
