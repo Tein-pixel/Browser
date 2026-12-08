@@ -46,9 +46,11 @@ messaging hosts, or services unavailable on Android. The acceptance tests must
 cover Manifest V3 and V2 samples separately.
 
 The bundled helper extension is pinned to Titanium Extension v0.0.1 and
-checked against its published SHA-256 digest during the build. It is an upstream
-component, not a Trow-authored extension. Its branding and responsibilities
-must be reviewed before a public Trow release.
+source commit ae324ca7c199348f6c4c20bf15474097900b5b91. Its CRX is checked
+against the published SHA-256 digest during the build. It is an upstream
+component, not a Trow-authored extension; its GPL-2.0 source remains available
+from the linked public repository. Its branding and responsibilities must be
+reviewed before a public Trow release.
 
 ## Performance strategy
 
