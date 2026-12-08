@@ -55,6 +55,13 @@ else
   git -C "$ENGINE_DIR" remote add origin "$UPSTREAM_REPO"
 fi
 git -C "$ENGINE_DIR" fetch --depth 1 origin "$UPSTREAM_COMMIT"
+git -C "$ENGINE_DIR" fetch --depth 1 origin "refs/tags/$UPSTREAM_TAG:refs/tags/$UPSTREAM_TAG"
+ACTUAL_UPSTREAM_TAG_COMMIT="$(git -C "$ENGINE_DIR" rev-parse "refs/tags/$UPSTREAM_TAG^{commit}")"
+if [[ "$ACTUAL_UPSTREAM_TAG_COMMIT" != "$UPSTREAM_COMMIT" ]]; then
+  echo "[trow] Titanium release tag does not match the pinned source commit." >&2
+  echo "[trow] tag resolves to $ACTUAL_UPSTREAM_TAG_COMMIT, configured $UPSTREAM_COMMIT" >&2
+  exit 1
+fi
 git -C "$ENGINE_DIR" checkout --detach --force "$UPSTREAM_COMMIT"
 git -C "$ENGINE_DIR" reset --hard "$UPSTREAM_COMMIT"
 
