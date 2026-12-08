@@ -104,7 +104,7 @@ for old, new in replacements:
     if count != 1:
         raise SystemExit(f"Expected one upstream build fragment in {path}; found {count}: {old!r}")
     text = text.replace(old, new, 1)
-text = marker + "\\n" + text
+text = marker + "\n" + text
 path.write_text(text, encoding="utf-8")
 print("[trow] hardened upstream build script for repeatable builds")
 PY
