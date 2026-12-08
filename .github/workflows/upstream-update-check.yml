@@ -24,6 +24,7 @@ jobs:
           set -euo pipefail
           source engine.lock
           latest="$(curl -fsSL --retry 3 https://api.github.com/repos/jqssun/android-titanium-browser/releases/latest | jq -r '.tag_name')"
+          chrome_android_latest="$(curl -fsSL --retry 3 'https://chromiumdash.appspot.com/fetch_releases?platform=Android&channel=Stable&num=1' | jq -r '.[0].version')"
           pinned="v$CHROMIUM_VERSION"
           extension_latest="$(curl -fsSL --retry 3 https://api.github.com/repos/jqssun/android-titanium-extension/releases/latest | jq -r '.tag_name')"
           {
@@ -38,9 +39,13 @@ jobs:
             echo "::warning title=Trow engine update available::Pinned $pinned; upstream latest is $latest. Review Chromium and Vanadium revisions before updating engine.lock."
             echo "- **Action:** review upstream release notes and update the engine pins only after regression tests pass." >> "$GITHUB_STEP_SUMMARY"
           fi
+          if [[ "$chrome_android_latest" != "$CHROMIUM_VERSION" ]]; then
+            echo "::warning title=Chromium Android Stable is newer::Trow pins $CHROMIUM_VERSION but ChromiumDash reports Android Stable $chrome_android_latest. Wait for a compatible Titanium/Vanadium update and review it before rebasing."
+            echo "- **Action:** check ChromiumDash and wait for the matching Titanium/Vanadium patch set; do not bump Chromium alone." >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [[ "$extension_latest" != "$TITANIUM_EXTENSION_VERSION" ]]; then
             echo "::warning title=Trow helper extension update available::Pinned $TITANIUM_EXTENSION_VERSION; upstream latest is $extension_latest. Review source, license, and CRX checksum before updating."
           fi
-          if [[ "$latest" == "$pinned" && "$extension_latest" == "$TITANIUM_EXTENSION_VERSION" ]]; then
-            echo "- **Status:** both engine and helper extension pins match latest upstream releases." >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$latest" == "$pinned" && "$chrome_android_latest" == "$CHROMIUM_VERSION" && "$extension_latest" == "$TITANIUM_EXTENSION_VERSION" ]]; then
+            echo "- **Status:** engine, Android Stable, and helper extension pins match latest upstream releases." >> "$GITHUB_STEP_SUMMARY"
           fi
