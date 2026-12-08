@@ -20,13 +20,15 @@ fail() {
 [[ "$TROW_APP_NAME" == "Trow" ]] || fail "unexpected app label"
 [[ "$VANADIUM_TAG" == "$CHROMIUM_VERSION.0" ]] || fail "Vanadium and Chromium version pins disagree"
 
-for script in \
-  "$ROOT_DIR/scripts/build-trow.sh" \
-  "$ROOT_DIR/scripts/apply-branding.sh" \
-  "$ROOT_DIR/scripts/test-branding.sh" \
-  "$ROOT_DIR/scripts/validate-project.sh"; do
+for script in "$ROOT_DIR"/scripts/*.sh; do
+  [[ -f "$script" ]] || continue
   bash -n "$script" || fail "shell syntax check failed: $script"
 done
+
+BUILD_SCRIPT="$ROOT_DIR/scripts/build-trow.sh"
+grep -Fq 'trap cleanup_signing_material EXIT' "$BUILD_SCRIPT" || fail "signing cleanup trap is missing"
+grep -Fq 'native-code:' "$BUILD_SCRIPT" || fail "APK ABI verification is missing"
+grep -Fq 'apksigner' "$BUILD_SCRIPT" || fail "APK signature verification is missing"
 
 bash "$ROOT_DIR/scripts/test-branding.sh"
 
