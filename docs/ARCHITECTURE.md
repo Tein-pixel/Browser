@@ -75,5 +75,5 @@ Performance work must be evidence-led:
 
 The versions in `engine.lock` are pinned. An upstream update is a deliberate
 change: update the source commit and matching Vanadium commit/tag together,
-build both ABIs, review upstream changes, then run all tests in
+build the ARM64 APK and App Bundle, review upstream changes, then run all tests in
 [TESTING.md](TESTING.md). Do not track a moving `main` branch in release builds.
