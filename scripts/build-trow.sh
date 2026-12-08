@@ -43,14 +43,21 @@ fi
 
 if [[ ! -d "$ENGINE_DIR/.git" ]]; then
   echo "[trow] cloning pinned browser upstream"
+  if [[ -e "$ENGINE_DIR" ]]; then
+    rm -rf "$ENGINE_DIR"
+  fi
   git clone --filter=blob:none "$UPSTREAM_REPO" "$ENGINE_DIR"
 fi
 
+if git -C "$ENGINE_DIR" remote get-url origin >/dev/null 2>&1; then
+  git -C "$ENGINE_DIR" remote set-url origin "$UPSTREAM_REPO"
+else
+  git -C "$ENGINE_DIR" remote add origin "$UPSTREAM_REPO"
+fi
 git -C "$ENGINE_DIR" fetch --depth 1 origin "$UPSTREAM_COMMIT"
 git -C "$ENGINE_DIR" checkout --detach --force "$UPSTREAM_COMMIT"
 git -C "$ENGINE_DIR" reset --hard "$UPSTREAM_COMMIT"
 
-git -C "$ENGINE_DIR" remote set-url origin "$UPSTREAM_REPO"
 git -C "$ENGINE_DIR" submodule sync --recursive
 git -C "$ENGINE_DIR" submodule update --init --recursive
 
