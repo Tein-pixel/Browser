@@ -73,10 +73,13 @@ Performance work must be evidence-led:
 6. Keep startup, tab restoration, and extension lifecycle behavior unchanged
    unless profiling identifies a specific bottleneck and extension regression
    tests pass after the change.
-7. Prefer native Chromium controls and restrained surfaces over decorative blur,
-   large gradients, heavy shadows, or continuous animation. Motion should be
-   short, purposeful, and respect Android's reduced-motion/accessibility
-   settings where supported.
+7. Use the Trow-tinted translucent address-bar surface with a fine 1dp outline.
+   Keep the rest of the browser window opaque; do not add full-screen blur or
+   stacked translucent panels.
+8. Preserve Chromium's existing toolbar focus/theme transitions. Do not add
+   continuous decorative motion, expensive blur masks, or background animations.
+   Any new motion must be short, purposeful, and respect system animation and
+   accessibility settings where supported.
 
 ## Update policy
 
