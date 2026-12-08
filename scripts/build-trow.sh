@@ -207,5 +207,24 @@ verify_apk() {
 
 verify_apk "${ARM64_APKS[0]}" "arm64-v8a"
 
-echo "[trow] verified package ID, app label, engine version, APK signature, and ARM64 ABI"
+ARM64_AABS=("$RELEASE_DIR"/*arm64-v8a.aab)
+if [[ ${#ARM64_AABS[@]} -ne 1 || ! -s "${ARM64_AABS[0]:-}" ]]; then
+  echo "Expected exactly one non-empty ARM64 App Bundle in $RELEASE_DIR" >&2
+  printf 'Found: %s ARM64 AAB files\n' "${#ARM64_AABS[@]}" >&2
+  exit 1
+fi
+
+JARSIGNER="$ENGINE_DIR/chromium/src/third_party/jdk/current/bin/jarsigner"
+if [[ ! -x "$JARSIGNER" ]]; then
+  echo "Could not find Chromium's bundled jarsigner at $JARSIGNER" >&2
+  exit 1
+fi
+"$JARSIGNER" -verify "${ARM64_AABS[0]}" >/dev/null || {
+  echo "App Bundle signature verification failed: ${ARM64_AABS[0]}" >&2
+  exit 1
+}
+echo "[trow] verified ARM64 App Bundle signature"
+sha256sum "${ARM64_AABS[0]}"
+
+echo "[trow] verified package ID, app label, engine version, APK/AAB signatures, and ARM64 ABI"
 echo "[trow] artifacts: $RELEASE_DIR"
