@@ -22,7 +22,7 @@ Titanium Browser for Android
   └─ Android package             com.browser.trow
           |
           v
-Trow APKs (armeabi-v7a and arm64-v8a)
+Trow ARM64 APK + ARM64 AAB
 ```
 
 ## Why not Android WebView
