@@ -180,7 +180,7 @@ if not path.is_file():
     raise SystemExit(f"Missing Chromium locale configuration: {path}")
 source = path.read_text(encoding="utf-8")
 pattern = re.compile(
-    r'(?m)^(?P<indent>[ \t]*)platform_pak_locales\s*=\s*all_chrome_locales
+    r'(?m)^([ \t]*)platform_pak_locales\s*=\s*all_chrome_locales
 from pathlib import Path
 import hashlib
 import os
@@ -203,7 +203,7 @@ echo "[trow] branding overlay applied: $TROW_PACKAGE_ID"
 
 )
 updated, count = pattern.subn(
-    lambda match: f'{match.group("indent")}platform_pak_locales = [ "en-US", "id" ]',
+    lambda match: match.group(1) + 'platform_pak_locales = [ "en-US", "id" ]',
     source,
 )
 expected = 'platform_pak_locales = [ "en-US", "id" ]'
