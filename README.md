@@ -17,7 +17,7 @@ This repository is at the **engine bootstrap / rebranding** stage. It contains t
 
 ## Why this foundation
 
-Trow starts from the public [Titanium Browser for Android](https://github.com/jqssun/android-titanium-browser) source because it already integrates the Chromium extension patches, Android browser build, and install flows. Its documented extension routes include the Chrome Web Store, Opera Add-ons, Edge Add-ons, and developer-mode unpacked extensions. The upstream also documents Manifest V2 support. See [upstream implementation notes](https://github.com/jqssun/android-titanium-browser#usage).
+Trow starts from the public [Titanium Browser for Android](https://github.com/jqssun/android-titanium-browser) source because it already integrates the Chromium extension patches, Android browser build, and install flows. Its documented extension routes include the Chrome Web Store, Opera Add-ons, Edge Add-ons, and developer-mode unpacked extensions. The upstream also carries legacy Manifest V2 compatibility. Chrome removed remaining Manifest V2 extensions from the Chrome Web Store on 31 August 2026, so Trow treats Manifest V3 as the primary target and Manifest V2 as best-effort support for trusted local CRX files. See [Chrome's Manifest V2 deprecation timeline](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline) and [upstream implementation notes](https://github.com/jqssun/android-titanium-browser#usage).
 
 The helper extension package is also pinned to v0.0.1 and verified by SHA-256.
 
@@ -32,7 +32,7 @@ This is not a standard Android Studio/Gradle project: the app is built through C
 3. Run **Actions → Trow Android Build → Run workflow**, or run `bash scripts/build-trow.sh` on Linux.
 4. Install the generated APK and complete the device test checklist in [docs/TESTING.md](docs/TESTING.md).
 
-The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successful upstream compilation.
+The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successful upstream compilation. Lightweight project and branding regression tests run automatically on every push and pull request.
 
 ## Product direction
 
