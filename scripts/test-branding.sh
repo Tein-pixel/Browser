@@ -199,7 +199,8 @@ for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   icon_dir="$ENGINE_DIR/chromium/src/chrome/android/java/res_titanium_base/mipmap-$density"
   [[ "$(identify -format "%wx%h" "$icon_dir/app_icon.png")" == "${pixels}x${pixels}" ]]
   [[ "$(identify -format "%wx%h" "$icon_dir/layered_app_icon.png")" == "${pixels}x${pixels}" ]]
-  [[ "$(identify -format "%[pixel:p{0,0}]" "$icon_dir/layered_app_icon_background.png")" == "srgb(0,0,0)" ]]
+  background_pixel="$(identify -format "%[pixel:p{0,0}]" "$icon_dir/layered_app_icon_background.png")"
+  [[ "$background_pixel" == "gray(0)" || "$background_pixel" == "srgb(0,0,0)" ]]
   [[ "$(identify -format "%[pixel:p{0,0}]" "$icon_dir/app_icon.png")" != "srgb(255,0,0)" ]]
 done
 grep -Fq 'TROW_ICON' "$ENGINE_DIR/patch.sh"
