@@ -62,7 +62,7 @@ fi
 if ! grep -q "TROW_BRANDING_PATCH_BEGIN" "$PATCH_FILE"; then
   cat >> "$PATCH_FILE" <<'TROW_PATCH'
 # TROW_BRANDING_PATCH_BEGIN
-python3 - <<'TROW_PY'
+python3 - <<'TROW_PY' || exit 1
 from pathlib import Path
 import re
 
@@ -87,7 +87,7 @@ source = source[:match.start()] + tag_new + source[match.end():]
 manifest.write_text(source, encoding="utf-8")
 print("[trow] set Android application label to Trow")
 TROW_PY
-python3 - <<'TROW_VERIFY'
+python3 - <<'TROW_VERIFY' || exit 1
 from pathlib import Path
 import hashlib
 import os
