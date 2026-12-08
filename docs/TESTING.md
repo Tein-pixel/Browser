@@ -1,7 +1,9 @@
 # Trow test checklist
 
 Use at least one low-memory Android phone and one newer Android device. Record
-Android version, CPU ABI, RAM, free storage, Chromium version, and build SHA.
+Android version/API level, CPU ABI, RAM, free storage, Chromium version, and
+build SHA. Do not claim Android-version support until the APK minSdkVersion has
+been checked and installation has been tested on that API level.
 
 ## Install and startup
 - [ ] Fresh install succeeds.
