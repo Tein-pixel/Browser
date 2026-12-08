@@ -47,7 +47,7 @@ The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successfu
 
 Trow's priorities are predictable behavior, low memory overhead, responsive navigation, safe defaults, and a usable mobile extension experience. Performance will be tuned from measurements on real devices; no browser can honestly promise zero bugs or zero lag on every Android device.
 
-The size and memory budget is documented in [docs/PERFORMANCE.md](docs/PERFORMANCE.md). A separate research branch evaluates whether the public Aerium Chromium core can provide a smaller ARM64 build while preserving extension support. The production engine pin is unchanged until a Trow build, license review, and device test pass.
+The size and memory budget is documented in [docs/PERFORMANCE.md](docs/PERFORMANCE.md). The experimental size profile keeps Indonesian and English browser UI resources and lets other UI locales fall back to English. A separate research branch evaluates whether the public Aerium Chromium core can provide a smaller ARM64 build while preserving extension support. The production engine pin is unchanged until a Trow build, license review, and device test pass.
 
 Planned product features and release gates are tracked in [docs/ROADMAP.md](docs/ROADMAP.md). Technical decisions are recorded in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Engine pin updates are monitored daily and documented in [docs/UPDATING.md](docs/UPDATING.md).
 
