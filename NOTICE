@@ -1,0 +1,33 @@
+Trow third-party notices
+========================
+
+Trow is an independent Android browser project. Its initial browser engine and
+extension implementation are derived from the following open-source projects.
+
+Titanium Browser for Android
+- Source: https://github.com/jqssun/android-titanium-browser
+- License: GNU General Public License version 2
+- Copyright and contributor notices remain with the upstream source.
+
+Vanadium
+- Source: https://github.com/GrapheneOS/Vanadium
+- License: GNU General Public License version 2
+- Copyright GrapheneOS and contributors.
+
+Chromium
+- Source: https://chromium.googlesource.com/chromium/src
+- License: BSD 3-Clause for Chromium source unless a source file states otherwise.
+- Copyright The Chromium Authors and respective contributors.
+
+Trow changes
+-----------
+Trow branding, package identifier, build scripts, and documentation are maintained
+in this repository. Changes to upstream-derived files are identified in the
+corresponding patch/build overlay. Do not remove upstream copyright or license
+headers when changing source files.
+
+Trademarks
+----------
+Trow is not affiliated with, endorsed by, or sponsored by Google, the Chromium
+project, GrapheneOS, or the Titanium Browser maintainers. Their names and logos
+remain the property of their respective owners.
