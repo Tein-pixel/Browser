@@ -161,7 +161,7 @@ for name, value in (
         re.S,
     )
     updated, count = pattern.subn(
-        lambda match: match.group(1) + "\\n          " + value + "\\n        " + match.group(2),
+        lambda match: match.group(1) + "\n          " + value + "\n        " + match.group(2),
         source,
         count=1,
     )
