@@ -10,7 +10,7 @@ ENGINE_DIR="$TMP_DIR/engine"
 CRX_FILE="$TMP_DIR/titanium.crx"
 
 mkdir -p "$PROJECT_DIR/scripts" "$PROJECT_DIR/branding" "$ENGINE_DIR/res" \
-  "$ENGINE_DIR/chromium/src/chrome/android/java"
+  "$ENGINE_DIR/chromium/src/chrome/android/java" "$ENGINE_DIR/chromium/src/chrome/app"
 
 cp "$ROOT_DIR/scripts/apply-branding.sh" "$PROJECT_DIR/scripts/apply-branding.sh"
 cp "$ROOT_DIR/branding/icon.svg" "$PROJECT_DIR/branding/icon.svg"
@@ -59,6 +59,19 @@ cat > "$ENGINE_DIR/chromium/src/chrome/android/java/AndroidManifest.xml" <<'EOF'
 </manifest>
 EOF
 
+cat > "$ENGINE_DIR/chromium/src/chrome/app/google_chrome_strings.grd" <<'EOF'
+<grit>
+  <messages>
+    <message name="IDS_PRODUCT_NAME" desc="The Chrome application name" translateable="false">
+      Google Chrome
+    </message>
+    <message name="IDS_SHORT_PRODUCT_NAME" desc="The Chrome application short name" translateable="false">
+      Chrome
+    </message>
+  </messages>
+</grit>
+EOF
+
 export TROW_EXTENSION_CRX="$CRX_FILE"
 export TITANIUM_EXTENSION_SHA256="$CRX_SHA256"
 
@@ -88,6 +101,8 @@ bash "$PROJECT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 )
 grep -Fq 'android:label="Trow"' \
   "$ENGINE_DIR/chromium/src/chrome/android/java/AndroidManifest.xml"
+grep -A1 'name="IDS_PRODUCT_NAME"' "$ENGINE_DIR/chromium/src/chrome/app/google_chrome_strings.grd" | grep -Fq 'Trow'
+grep -A1 'name="IDS_SHORT_PRODUCT_NAME"' "$ENGINE_DIR/chromium/src/chrome/app/google_chrome_strings.grd" | grep -Fq 'Trow'
 
 # A tampered bundled extension must fail the patch instead of being accepted.
 if (
