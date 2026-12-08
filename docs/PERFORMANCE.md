@@ -26,8 +26,8 @@ The Aerium figure is a published app release, not a measurement of a Trow fork. 
 
 - **Direct ARM64 APK target:** 180–200 MB or less, as an engineering goal rather than a promise.
 - **Distribution:** publish an Android App Bundle (AAB) for a future Play distribution path so compatible devices can receive device-specific splits. Keep a universal ARM64 APK for direct installation and testing.
-- **Architecture:** build ARM64 only for the current device target. Do not spend build time producing a 32-bit APK unless there is a separately stated compatibility requirement. This reduces build work and release artifacts; it does not by itself shrink the ARM64 APK.
-- **Packaging:** retain stripped official release builds and avoid shipping debug symbols, maps, test data, or source archives inside the install package.
+- **Architecture:** build ARM64 only for the current device target. The build pipeline skips the 32-bit compile entirely. This reduces build time and release artifacts; it does not by itself shrink the ARM64 APK.
+- **Packaging:** retain stripped official release builds and avoid shipping debug symbols, maps, test data, or source archives inside the install package. The optimized GN profile sets `symbol_level`, `blink_symbol_level`, and `v8_symbol_level` to `0`; native crash stacks will have less symbol detail unless separate symbol files are retained for diagnostics.
 - **UI locales:** the size-optimized profile packages only Indonesian (`id`) and US English (`en-US`) browser UI resources in both APK and AAB builds. Other Android UI languages fall back to English; this does not limit the language of websites or downloaded content. Verify the fallback on device.
 - **Feature budget:** do not bundle news feeds, AI services, telemetry, sync workers, or extra download services by default. Optional extensions must remain user-installed.
 
