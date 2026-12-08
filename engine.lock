@@ -1,4 +1,5 @@
 # Pinned browser engine inputs. Update intentionally, then run the full device test matrix.
+# The helper extension digest is the published v0.0.1 CRX asset SHA-256.
 UPSTREAM_REPO="https://github.com/jqssun/android-titanium-browser.git"
 UPSTREAM_COMMIT="b6a348897bff951d4990563c700856784b9f8e1e"
 VANADIUM_COMMIT="5e0db42336624b5bd95c3f1985c9dc722c528543"
