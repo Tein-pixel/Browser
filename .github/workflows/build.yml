@@ -30,12 +30,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check Trow shell scripts
+      - name: Validate project and branding regression tests
         shell: bash
-        run: |
-          bash -n engine.lock
-          bash -n scripts/build-trow.sh
-          bash -n scripts/apply-branding.sh
+        run: bash scripts/validate-project.sh
       - name: Build Trow
         shell: bash
         env:
