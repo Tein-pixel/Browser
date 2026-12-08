@@ -249,12 +249,12 @@ replace_once(
 )
 
 background_old = (
-    '<solid android:color="@color/toolbar_text_box_bg_color"/>\\n'
+    '<solid android:color="@color/toolbar_text_box_bg_color"/>\n'
     '    <size'
 )
 background_new = (
-    '<solid android:color="@color/toolbar_text_box_bg_color"/>\\n'
-    '    <stroke android:width="1dp" android:color="?attr/colorOutlineVariant"/>\\n'
+    '<solid android:color="@color/toolbar_text_box_bg_color"/>\n'
+    '    <stroke android:width="1dp" android:color="?attr/colorOutlineVariant"/>\n'
     '    <size'
 )
 replace_once(
