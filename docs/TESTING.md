@@ -17,6 +17,11 @@ been checked and installation has been tested on that API level.
 - [ ] Install over a prior Trow build preserves data as intended.
 - [ ] Uninstall removes Trow-owned app data as expected.
 
+## Extension popup theme
+- [ ] Verify an extension popup follows browser dark mode and does not flash white on first open.
+- [ ] Verify popup content, permissions, and touch behavior in light, dark, and incognito modes.
+- [ ] Verify popup remains usable after opening/closing multiple times.
+
 ## Launcher icon
 - [ ] Confirm the standard launcher icon uses the supplied Trow artwork.
 - [ ] Confirm adaptive icon masks do not crop or distort the artwork.

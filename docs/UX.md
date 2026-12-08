@@ -20,6 +20,10 @@ The existing Chromium rounded omnibox shape and inner focused field shape are pr
 
 This is not a backdrop-blur implementation. It uses alpha colour plus a thin outline, not RenderEffect, BlurMaskFilter, a translucent activity window, or a stack of glass panels. This keeps the same appearance path available to older Android releases and avoids making a costly blur effect part of every frame.
 
+## Extension popup surfaces
+
+Extension popups inherit the browser's preferred color scheme and use the same night-aware background color for their WebView and popup window. This removes the hardcoded white background that can flash before the first themed frame. The source patch is guarded and repeatable; the actual popup appearance still requires device testing with extensions that support dark mode.
+
 ## Motion
 
 - Preserve Chromium's existing URL-focus, theme-colour, and toolbar-control transitions.

@@ -28,6 +28,8 @@ settings = {
     "symbol_level": "0",
     "blink_symbol_level": "0",
     "v8_symbol_level": "0",
+    "is_cfi": "true",
+    "use_cfi_cast": "true",
     "chrome_pgo_phase": "2",
     "generate_linker_map": "false",
 }
@@ -296,6 +298,79 @@ if actual != expected:
     raise SystemExit(f"[trow] extension checksum mismatch: expected {expected}, got {actual}")
 print("[trow] verified pinned Titanium extension artifact")
 TROW_VERIFY
+python3 - <<'TROW_EXTENSION_POPUP' || exit 1
+from pathlib import Path
+import re
+
+path = Path(
+    "chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/"
+    "toolbar/extensions/ExtensionActionPopup.java"
+)
+if not path.is_file():
+    raise SystemExit(f"[trow] missing extension popup source: {path}")
+source = path.read_text(encoding="utf-8")
+
+# Let extension popups inherit the browser's current light/dark color scheme.
+theming_anchor = ".setSelectionDropdownMenuDelegate(selectionDropdownMenuDelegate)"
+if ".setSupportTheming(true)" not in source:
+    count = source.count(theming_anchor)
+    if count != 1:
+        raise SystemExit(
+            f"[trow] expected one extension popup theming anchor in {path}; found {count}"
+        )
+    source = source.replace(
+        theming_anchor,
+        theming_anchor + ".setSupportTheming(true)",
+        1,
+    )
+
+# Reuse one night-aware background color for both the WebView and popup window.
+if "ThinWebViewConstraints constraints =" not in source:
+    match = re.search(r"(?m)^([ \t]*)mThinWebView\s*=", source)
+    if not match:
+        raise SystemExit(f"[trow] expected one mThinWebView assignment in {path}")
+    indent = match.group(1)
+    declaration = (
+        indent + "ThinWebViewConstraints constraints = new ThinWebViewConstraints();\n"
+        + indent
+        + "constraints.backgroundColor = activity.getColor(R.color.default_bg_color_baseline);\n"
+    )
+    source = source[:match.start()] + declaration + source[match.start():]
+
+constructor_old = "activity, new ThinWebViewConstraints(), mPopupWindowAndroid)"
+constructor_new = "activity, constraints, mPopupWindowAndroid)"
+if constructor_old in source:
+    if source.count(constructor_old) != 1:
+        raise SystemExit(f"[trow] ambiguous extension popup WebView constructor in {path}")
+    source = source.replace(constructor_old, constructor_new, 1)
+elif constructor_new not in source:
+    raise SystemExit(f"[trow] extension popup WebView constraints were not patched in {path}")
+
+white_background = "new ColorDrawable(Color.WHITE)"
+themed_background = "new ColorDrawable(constraints.backgroundColor)"
+if white_background in source:
+    if source.count(white_background) != 1:
+        raise SystemExit(f"[trow] ambiguous extension popup white background in {path}")
+    source = source.replace(white_background, themed_background, 1)
+elif themed_background not in source:
+    raise SystemExit(f"[trow] extension popup window background was not patched in {path}")
+
+source = re.sub(r"(?m)^import android\\.graphics\\.Color;\\n", "", source)
+required = (
+    ".setSupportTheming(true)",
+    "ThinWebViewConstraints constraints = new ThinWebViewConstraints();",
+    "constraints.backgroundColor = activity.getColor(R.color.default_bg_color_baseline);",
+    constructor_new,
+    themed_background,
+)
+for token in required:
+    if token not in source:
+        raise SystemExit(f"[trow] extension popup patch verification failed: {token}")
+if "new ColorDrawable(Color.WHITE)" in source:
+    raise SystemExit("[trow] extension popup still has a hardcoded white background")
+path.write_text(source, encoding="utf-8")
+print("[trow] fixed extension popup dark-theme handling and white-frame flash")
+TROW_EXTENSION_POPUP
 python3 - <<'TROW_ICON' || exit 1
 from pathlib import Path
 import os

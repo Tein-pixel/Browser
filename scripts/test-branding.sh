@@ -14,7 +14,9 @@ mkdir -p "$PROJECT_DIR/scripts" "$PROJECT_DIR/branding" "$ENGINE_DIR/res" \
   "$ENGINE_DIR/chromium/src/build/config" \
   "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color" \
   "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/color-night" \
-  "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/drawable"
+  "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/drawable" \
+  "$ENGINE_DIR/chromium/src/chrome/android/java" \
+  "$ENGINE_DIR/chromium/src/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions"
 
 for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   mkdir -p "$ENGINE_DIR/chromium/src/chrome/android/java/res_titanium_base/mipmap-$density"
@@ -24,6 +26,24 @@ cp "$ROOT_DIR/scripts/apply-branding.sh" "$PROJECT_DIR/scripts/apply-branding.sh
 cp "$ROOT_DIR/branding/icon.svg" "$PROJECT_DIR/branding/icon.svg"
 cp "$ROOT_DIR/branding/trow-logo.webp.b64" "$PROJECT_DIR/branding/trow-logo.webp.b64"
 printf 'fake extension bytes for test only\n' > "$CRX_FILE"
+
+cat > "$ENGINE_DIR/chromium/src/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java" <<'JAVA'
+package org.chromium.chrome.browser.toolbar.extensions;
+
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+
+class ExtensionActionPopup {
+    void createPopup() {
+        Builder builder = new Builder()
+                .setSelectionDropdownMenuDelegate(selectionDropdownMenuDelegate);
+        mThinWebView =
+                new ThinWebView(
+                        activity, new ThinWebViewConstraints(), mPopupWindowAndroid);
+        mPopupWindow.setBackgroundDrawable(new ColorDrawable(Color.WHITE));
+    }
+}
+JAVA
 
 for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   case "$density" in
@@ -149,6 +169,8 @@ grep -Fq 'target_cpu = "arm64"' "$ENGINE_DIR/args.gn"
 grep -Fq 'symbol_level = 0' "$ENGINE_DIR/args.gn"
 grep -Fq 'blink_symbol_level = 0' "$ENGINE_DIR/args.gn"
 grep -Fq 'v8_symbol_level = 0' "$ENGINE_DIR/args.gn"
+grep -Fq 'is_cfi = true' "$ENGINE_DIR/args.gn"
+grep -Fq 'use_cfi_cast = true' "$ENGINE_DIR/args.gn"
 grep -Fq 'chrome_pgo_phase = 2' "$ENGINE_DIR/args.gn"
 grep -Fq 'generate_linker_map = false' "$ENGINE_DIR/args.gn"
 grep -Fq 'checkout_pgo_profiles' "$ENGINE_DIR/.gclient"
@@ -204,6 +226,22 @@ for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   [[ "$(identify -format "%[pixel:p{0,0}]" "$icon_dir/app_icon.png")" != "srgb(255,0,0)" ]]
 done
 grep -Fq 'TROW_ICON' "$ENGINE_DIR/patch.sh"
+POPUP_SOURCE="$ENGINE_DIR/chromium/src/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/extensions/ExtensionActionPopup.java"
+grep -Fq '.setSupportTheming(true)' "$POPUP_SOURCE"
+grep -Fq 'constraints.backgroundColor = activity.getColor(R.color.default_bg_color_baseline);' "$POPUP_SOURCE"
+grep -Fq 'activity, constraints, mPopupWindowAndroid)' "$POPUP_SOURCE"
+grep -Fq 'new ColorDrawable(constraints.backgroundColor)' "$POPUP_SOURCE"
+if grep -Fq 'import android.graphics.Color;' "$POPUP_SOURCE" || grep -Fq 'new ColorDrawable(Color.WHITE)' "$POPUP_SOURCE"; then
+  echo "[trow-test] ERROR: hardcoded white extension popup theme remains" >&2
+  exit 1
+fi
+# Re-applying patch.sh must not duplicate popup changes.
+(
+  cd "$ENGINE_DIR/chromium/src"
+  SCRIPT_DIR="$ENGINE_DIR" bash "$ENGINE_DIR/patch.sh"
+)
+[[ "$(grep -oF '.setSupportTheming(true)' "$POPUP_SOURCE" | wc -l)" -eq 1 ]]
+[[ "$(grep -cF 'ThinWebViewConstraints constraints = new ThinWebViewConstraints();' "$POPUP_SOURCE")" -eq 1 ]]
 for drawable in modern_toolbar_text_box_background.xml modern_toolbar_input_field_background.xml; do
   grep -Fq 'android:color="?attr/colorOutlineVariant"' \
     "$ENGINE_DIR/chromium/src/components/browser_ui/widget/android/java/res/drawable/$drawable"
