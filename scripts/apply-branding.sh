@@ -36,6 +36,23 @@ PY
 
 install -m 0644 "$ROOT_DIR/branding/icon.svg" "$ENGINE_DIR/res/icon.svg"
 
+# Pin the helper extension download rather than following a mutable latest URL.
+python3 - "$ENGINE_DIR/.gclient" "$TITANIUM_EXTENSION_VERSION" <<'PY'
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+version = sys.argv[2]
+old = "https://github.com/jqssun/android-titanium-extension/releases/latest/download/titanium.crx"
+new = f"https://github.com/jqssun/android-titanium-extension/releases/download/{version}/titanium.crx"
+text = path.read_text(encoding="utf-8")
+if text.count(old) != 1:
+    raise SystemExit(f"Expected one mutable extension URL in {path}")
+path.write_text(text.replace(old, new), encoding="utf-8")
+PY
+grep -Fq "releases/download/${TITANIUM_EXTENSION_VERSION}/titanium.crx" "$ENGINE_DIR/.gclient"
+
+
 PATCH_FILE="$ENGINE_DIR/patch.sh"
 if [[ ! -f "$PATCH_FILE" ]]; then
   echo "Missing upstream patch script: $PATCH_FILE" >&2
@@ -70,6 +87,20 @@ source = source[:match.start()] + tag_new + source[match.end():]
 manifest.write_text(source, encoding="utf-8")
 print("[trow] set Android application label to Trow")
 TROW_PY
+python3 - <<'TROW_VERIFY'
+from pathlib import Path
+import hashlib
+import os
+
+path = Path(os.environ["TROW_EXTENSION_CRX"])
+expected = os.environ["TITANIUM_EXTENSION_SHA256"]
+if not path.is_file():
+    raise SystemExit(f"[trow] missing bundled extension: {path}")
+actual = hashlib.sha256(path.read_bytes()).hexdigest()
+if actual != expected:
+    raise SystemExit(f"[trow] extension checksum mismatch: expected {expected}, got {actual}")
+print("[trow] verified pinned Titanium extension artifact")
+TROW_VERIFY
 # TROW_BRANDING_PATCH_END
 TROW_PATCH
 fi
