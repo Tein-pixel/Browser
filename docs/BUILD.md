@@ -100,8 +100,9 @@ The build wrapper looks for the generated APKs under:
 .build/engine/chromium/src/out/release/
 ```
 
-It verifies that the APK package name is `com.browser.trow` and that the
-launcher label is `Trow`. It then prints SHA-256 checksums.
+It verifies that the single ARM64 APK package name is `com.browser.trow`,
+that the launcher label is `Trow`, and that the engine version matches the pin.
+It then prints the APK SHA-256 checksum.
 
 ## Reproducibility
 
