@@ -10,6 +10,7 @@
 
 ## Phase 0.5 — lightweight engine evaluation
 - [ ] Build an ARM64-only prototype against the public Aerium Chromium core without its private UI repository.
+- [ ] Build the current Titanium prototype with only Indonesian and English UI locale resources; verify fallback for other system languages.
 - [ ] Verify the prototype package ID, Trow app label, original icon, install/update flow, and browser UI usability.
 - [ ] Verify Chrome Web Store, CRX install, extension toolbar, Manifest V3 service workers, and extension popup behavior.
 - [ ] Review the GPL-3.0-only obligations and update project licensing/notices before distributing any Aerium-derived binary.
