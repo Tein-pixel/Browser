@@ -20,7 +20,7 @@ Sources:
 - [Aerium core source and build configuration](https://github.com/aerium-browser/aerium-browser-core)
 - [Lemur official site](https://lemurbrowser.com/)
 
-The Aerium figure is a published app release, not a measurement of a Trow fork. A core-only Trow build may have a different size and UI; it must be built before comparing it fairly.
+The Aerium figure is a published app release, not a measurement of a Trow fork. A core-only Trow build may have a different size and UI; it must be built before comparing it fairly. Chromium 158 packages locale resources through `platform_pak_locales`; the source is pinned at [locales.gni](https://github.com/chromium/chromium/blob/158.0.8127.107/build/config/locales.gni) and consumed in [Android resource packaging](https://github.com/chromium/chromium/blob/158.0.8127.107/chrome/android/BUILD.gn).
 
 ## Proposed size target
 
@@ -28,6 +28,7 @@ The Aerium figure is a published app release, not a measurement of a Trow fork. 
 - **Distribution:** publish an Android App Bundle (AAB) for a future Play distribution path so compatible devices can receive device-specific splits. Keep a universal ARM64 APK for direct installation and testing.
 - **Architecture:** build ARM64 only for the current device target. Do not spend build time producing a 32-bit APK unless there is a separately stated compatibility requirement. This reduces build work and release artifacts; it does not by itself shrink the ARM64 APK.
 - **Packaging:** retain stripped official release builds and avoid shipping debug symbols, maps, test data, or source archives inside the install package.
+- **UI locales:** the size-optimized profile packages only Indonesian (`id`) and US English (`en-US`) browser UI resources in both APK and AAB builds. Other Android UI languages fall back to English; this does not limit the language of websites or downloaded content. Verify the fallback on device.
 - **Feature budget:** do not bundle news feeds, AI services, telemetry, sync workers, or extra download services by default. Optional extensions must remain user-installed.
 
 ## Engine candidate
