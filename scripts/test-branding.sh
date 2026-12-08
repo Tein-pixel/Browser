@@ -28,6 +28,8 @@ EOF
 cat > "$ENGINE_DIR/args.gn" <<'EOF'
 chrome_public_manifest_package = "io.github.jqssun.helium"
 target_os = "android"
+target_cpu = "arm"
+symbol_level = 1
 EOF
 
 cat > "$ENGINE_DIR/.gclient" <<'EOF'
@@ -46,6 +48,10 @@ git remote add origin $CHROMIUM_SOURCE
 git fetch --depth 1 $CHROMIUM_SOURCE +refs/tags/$VERSION:chromium_$VERSION
 git checkout $VERSION
 cp $SCRIPT_DIR/.gclient ../.gclient
+autoninja -C out/Default chrome_public_apk
+mv $(find out/Default/apks -name 'Chrome*.apk') out/tmp/$VERSION-armeabi-v7a.apk
+sed -i 's/target_cpu = "arm"/target_cpu = "arm64"/' out/Default/args.gn
+autoninja -C out/Default chrome_public_apk chrome_public_bundle
 EOF
 
 cat > "$ENGINE_DIR/patch.sh" <<'EOF'
@@ -85,6 +91,10 @@ export TITANIUM_EXTENSION_SHA256="$CRX_SHA256"
 bash "$PROJECT_DIR/scripts/apply-branding.sh" "$ENGINE_DIR"
 
 grep -Fq 'chrome_public_manifest_package = "com.browser.trow"' "$ENGINE_DIR/args.gn"
+grep -Fq 'target_cpu = "arm64"' "$ENGINE_DIR/args.gn"
+grep -Fq 'symbol_level = 0' "$ENGINE_DIR/args.gn"
+grep -Fq 'blink_symbol_level = 0' "$ENGINE_DIR/args.gn"
+grep -Fq 'v8_symbol_level = 0' "$ENGINE_DIR/args.gn"
 grep -Fq 'releases/download/v0.0.1/titanium.crx' "$ENGINE_DIR/.gclient"
 grep -Fq 'TROW_BUILD_REPRODUCIBILITY_PATCH_BEGIN' "$ENGINE_DIR/build.sh"
 grep -Fq 'git reset --hard "$VERSION"' "$ENGINE_DIR/build.sh"
@@ -94,6 +104,12 @@ RESET_LINE="$(grep -nF 'git reset --hard "$VERSION"' "$ENGINE_DIR/build.sh" | cu
 CHECKOUT_LINE="$(grep -nF 'git checkout "$VERSION"' "$ENGINE_DIR/build.sh" | cut -d: -f1)"
 [[ "$RESET_LINE" -lt "$CHECKOUT_LINE" ]]
 grep -Fq 'git config user.name "Trow Build"' "$ENGINE_DIR/build.sh"
+grep -Fq 'TROW_ARM64_ONLY_BUILD' "$ENGINE_DIR/build.sh"
+grep -Fq 'autoninja -C out/Default chrome_public_apk chrome_public_bundle' "$ENGINE_DIR/build.sh"
+if grep -Fq 'armeabi-v7a' "$ENGINE_DIR/build.sh"; then
+  echo "[trow-test] ERROR: 32-bit build step remains enabled" >&2
+  exit 1
+fi
 cmp "$PROJECT_DIR/branding/icon.svg" "$ENGINE_DIR/res/icon.svg"
 
 # The branding overlay must be safe to reapply.
@@ -135,4 +151,4 @@ if (
   exit 1
 fi
 
-echo "[trow-test] branding, package ID, locale trim, extension pin, checksum and repeatability passed"
+echo "[trow-test] branding, ARM64-only build, symbol stripping, locale trim, extension pin, checksum and repeatability passed"
