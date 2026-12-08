@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    name: Check Titanium and Chromium pin
+    name: Check Titanium, Chromium and extension pins
     runs-on: ubuntu-latest
     steps:
       - name: Check out Trow
@@ -18,22 +18,29 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Compare pinned version with latest Titanium release
+      - name: Compare pinned components with latest releases
         shell: bash
         run: |
           set -euo pipefail
           source engine.lock
           latest="$(curl -fsSL --retry 3 https://api.github.com/repos/jqssun/android-titanium-browser/releases/latest | jq -r '.tag_name')"
           pinned="v$CHROMIUM_VERSION"
+          extension_latest="$(curl -fsSL --retry 3 https://api.github.com/repos/jqssun/android-titanium-extension/releases/latest | jq -r '.tag_name')"
           {
-            echo "## Trow engine update check"
+            echo "## Trow upstream update check"
             echo
             echo "- Pinned Chromium/Titanium release: \`$pinned\`"
             echo "- Latest Titanium release: \`$latest\`"
+            echo "- Pinned helper extension: \`$TITANIUM_EXTENSION_VERSION\`"
+            echo "- Latest helper extension: \`$extension_latest\`"
           } >> "$GITHUB_STEP_SUMMARY"
           if [[ "$latest" != "$pinned" ]]; then
-            echo "::warning title=Trow engine update available::Pinned $pinned; upstream latest is $latest. Review the new Chromium and Vanadium revisions before updating engine.lock."
+            echo "::warning title=Trow engine update available::Pinned $pinned; upstream latest is $latest. Review Chromium and Vanadium revisions before updating engine.lock."
             echo "- **Action:** review upstream release notes and update the engine pins only after regression tests pass." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "- **Status:** pin matches the latest upstream release." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ "$extension_latest" != "$TITANIUM_EXTENSION_VERSION" ]]; then
+            echo "::warning title=Trow helper extension update available::Pinned $TITANIUM_EXTENSION_VERSION; upstream latest is $extension_latest. Review source, license, and CRX checksum before updating."
+          fi
+          if [[ "$latest" == "$pinned" && "$extension_latest" == "$TITANIUM_EXTENSION_VERSION" ]]; then
+            echo "- **Status:** both engine and helper extension pins match latest upstream releases." >> "$GITHUB_STEP_SUMMARY"
           fi
