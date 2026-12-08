@@ -171,6 +171,53 @@ for name, value in (
 path.write_text(source, encoding="utf-8")
 print("[trow] set Chromium product names to Trow")
 TROW_PRODUCT
+python3 - <<'TROW_LOCALES' || exit 1
+from pathlib import Path
+import re
+
+path = Path("build/config/locales.gni")
+if not path.is_file():
+    raise SystemExit(f"Missing Chromium locale configuration: {path}")
+source = path.read_text(encoding="utf-8")
+pattern = re.compile(
+    r'(?m)^(?P<indent>[ \t]*)platform_pak_locales\s*=\s*all_chrome_locales
+from pathlib import Path
+import hashlib
+import os
+
+path = Path(os.environ["TROW_EXTENSION_CRX"])
+expected = os.environ["TITANIUM_EXTENSION_SHA256"]
+if not path.is_file():
+    raise SystemExit(f"[trow] missing bundled extension: {path}")
+actual = hashlib.sha256(path.read_bytes()).hexdigest()
+if actual != expected:
+    raise SystemExit(f"[trow] extension checksum mismatch: expected {expected}, got {actual}")
+print("[trow] verified pinned Titanium extension artifact")
+TROW_VERIFY
+# TROW_BRANDING_PATCH_END
+TROW_PATCH
+fi
+
+grep -Fq "chrome_public_manifest_package = \"${TROW_PACKAGE_ID}\"" "$ENGINE_DIR/args.gn"
+echo "[trow] branding overlay applied: $TROW_PACKAGE_ID"
+
+)
+updated, count = pattern.subn(
+    lambda match: f'{match.group("indent")}platform_pak_locales = [ "en-US", "id" ]',
+    source,
+)
+expected = 'platform_pak_locales = [ "en-US", "id" ]'
+if count == 1:
+    path.write_text(updated, encoding="utf-8")
+elif count == 0 and updated.count(expected) == 1:
+    pass  # Already reduced: make the patch repeatable.
+else:
+    raise SystemExit(
+        f"Expected one standard or one Trow Android locale list in {path}; "
+        f"found standard={count}, trow={updated.count(expected)}"
+    )
+print("[trow] limited packaged Android UI locales to en-US and id")
+TROW_LOCALES
 python3 - <<'TROW_VERIFY' || exit 1
 from pathlib import Path
 import hashlib
