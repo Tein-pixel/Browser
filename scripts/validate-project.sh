@@ -12,6 +12,7 @@ fail() {
 
 [[ "$UPSTREAM_COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail "invalid Titanium commit pin"
 [[ "$VANADIUM_COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail "invalid Vanadium commit pin"
+[[ "$UPSTREAM_TAG" == "v$CHROMIUM_VERSION" ]] || fail "Titanium tag and Chromium version pins disagree"
 [[ "$TITANIUM_EXTENSION_COMMIT" =~ ^[0-9a-f]{40}$ ]] || fail "invalid extension source commit pin"
 [[ "$TITANIUM_EXTENSION_SHA256" =~ ^[0-9a-f]{64}$ ]] || fail "invalid extension SHA-256 pin"
 [[ "$TROW_PACKAGE_ID" =~ ^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$ ]] || fail "invalid Android package ID"
