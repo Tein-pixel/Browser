@@ -13,8 +13,8 @@ release appears.
    exact Vanadium commit/tag chosen for the update.
 3. Confirm the Vanadium tag is signed and that its version matches the
    Chromium release.
-4. Update the Titanium commit, Vanadium commit/tag, Chromium version, and
-   helper extension source/asset pins in `engine.lock`.
+4. Update the Titanium release tag and commit, Vanadium commit/tag, Chromium
+   version, and helper extension source/asset pins in `engine.lock`.
 5. Run `bash scripts/validate-project.sh`.
 6. Build both `armeabi-v7a` and `arm64-v8a` APKs on a provisioned Linux host.
 7. Run the full device and extension test matrix in [TESTING.md](TESTING.md).
