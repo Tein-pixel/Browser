@@ -55,6 +55,14 @@ Use the same passwords in `local.properties` that you entered in `keytool`.
 - `LOCAL_TEST_JKS`: base64 of the properties file above.
 - `STORE_TEST_JKS`: base64 of the persistent JKS keystore.
 
+The wrapper validates both base64 values before cloning Chromium. It uses a
+restrictive file-creation mask and removes the decoded
+`.build/engine/keys/local.properties` and `.build/engine/keys/test.jks`
+after the build exits, including handled failures and interruptions. A forced
+runner shutdown or host power loss cannot run shell cleanup, so use an isolated
+or disposable build runner and check that the keys directory is empty before
+reusing a machine.
+
 On Linux, encode without line wraps:
 
 ```bash
