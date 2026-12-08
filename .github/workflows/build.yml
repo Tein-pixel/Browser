@@ -2,12 +2,6 @@ name: Trow Android Build
 
 on:
   workflow_dispatch:
-    inputs:
-      runner:
-        description: "Runner label. Standard ubuntu-latest has only 14 GB disk and fails the Chromium preflight; use self-hosted or a large Linux x64 runner."
-        required: true
-        type: string
-        default: self-hosted
 
 permissions:
   contents: read
@@ -18,14 +12,25 @@ concurrency:
 
 jobs:
   build:
-    name: Build Android APKs
-    runs-on: ${{ inputs.runner }}
+    name: Build ARM64 APK and AAB
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 360
+    env:
+      TROW_BUILD_DIR: .build
+      TROW_APK_BUDGET_MB: "300"
     steps:
       - name: Check out Trow
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: Install ImageMagick for launcher asset regression tests
+        shell: bash
+        run: |
+          if ! command -v convert >/dev/null 2>&1 || ! command -v identify >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y imagemagick
+          fi
 
       - name: Validate project and branding regression tests
         shell: bash
@@ -37,10 +42,17 @@ jobs:
           STORE_TEST_JKS: ${{ secrets.STORE_TEST_JKS }}
         run: bash scripts/build-trow.sh
 
-      - name: Upload APK artifacts
+      - name: Generate artifact sizes, metadata and SHA-256 report
+        shell: bash
+        run: bash scripts/report-artifacts.sh
+
+      - name: Upload Android artifacts
         uses: actions/upload-artifact@v6
         with:
-          name: trow-apks
-          path: .build/engine/chromium/src/out/release/*.apk
+          name: trow-android-artifacts
+          path: |
+            .build/engine/chromium/src/out/release/*.apk
+            .build/engine/chromium/src/out/release/*.aab
+            .build/engine/chromium/src/out/release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14

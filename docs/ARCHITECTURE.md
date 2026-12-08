@@ -22,7 +22,7 @@ Titanium Browser for Android
   └─ Android package             com.browser.trow
           |
           v
-Trow APKs (armeabi-v7a and arm64-v8a)
+Trow ARM64 APK + ARM64 AAB
 ```
 
 ## Why not Android WebView
@@ -70,10 +70,20 @@ Performance work must be evidence-led:
    profiling. Extensions are a user-controlled source of extra memory usage.
 4. Do not disable Chromium security features simply to improve benchmark scores.
 5. Re-run the device matrix after every Chromium or Vanadium update.
+6. Keep startup, tab restoration, and extension lifecycle behavior unchanged
+   unless profiling identifies a specific bottleneck and extension regression
+   tests pass after the change.
+7. Use the Trow-tinted translucent address-bar surface with a fine 1dp outline.
+   Keep the rest of the browser window opaque; do not add full-screen blur or
+   stacked translucent panels.
+8. Preserve Chromium's existing toolbar focus/theme transitions. Do not add
+   continuous decorative motion, expensive blur masks, or background animations.
+   Any new motion must be short, purposeful, and respect system animation and
+   accessibility settings where supported.
 
 ## Update policy
 
 The versions in `engine.lock` are pinned. An upstream update is a deliberate
 change: update the source commit and matching Vanadium commit/tag together,
-build both ABIs, review upstream changes, then run all tests in
+build the ARM64 APK and App Bundle, review upstream changes, then run all tests in
 [TESTING.md](TESTING.md). Do not track a moving `main` branch in release builds.
