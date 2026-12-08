@@ -28,6 +28,8 @@ settings = {
     "symbol_level": "0",
     "blink_symbol_level": "0",
     "v8_symbol_level": "0",
+    "chrome_pgo_phase": "2",
+    "generate_linker_map": "false",
 }
 for key, value in settings.items():
     pattern = re.compile(rf"(?m)^{re.escape(key)}\s*=\s*[^\r\n]+$")
@@ -42,6 +44,11 @@ for key, value in settings.items():
 path.write_text(text, encoding="utf-8")
 print("[trow] configured ARM64-only release with native debug symbols stripped")
 PY
+
+grep -Fq "checkout_pgo_profiles" "$ENGINE_DIR/.gclient" || {
+  echo "[trow] Chromium PGO profile checkout is not enabled in the pinned upstream .gclient." >&2
+  exit 1
+}
 
 install -m 0644 "$ROOT_DIR/branding/icon.svg" "$ENGINE_DIR/res/icon.svg"
 
