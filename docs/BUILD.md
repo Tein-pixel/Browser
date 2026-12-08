@@ -16,9 +16,8 @@
 
 The standard GitHub-hosted Linux runner for a public repository has 14 GB of
 SSD storage. That is not enough for Chromium's documented 100 GB free-space
-minimum, so the default hosted runner will stop at Trow's preflight check
-instead of starting a doomed download. A configured larger runner or a
-self-hosted Linux x86-64 machine is required for the full APK build. See
+minimum, so it is intentionally not the default for the full build. A
+configured larger runner or a self-hosted Linux x86-64 machine is required. See
 [GitHub-hosted runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
 and the [Chromium Android build requirements](https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md).
 
@@ -79,9 +78,10 @@ time. Subsequent builds can reuse the generated source/build tree in
 
 1. Open **Settings → Secrets and variables → Actions** in this repository.
 2. Add `LOCAL_TEST_JKS` and `STORE_TEST_JKS`.
-3. Open **Actions → Trow Android Build → Run workflow**.
-4. Select `ubuntu-latest` for a trial, or `self-hosted` when a Linux runner
-   with sufficient resources is configured.
+3. Register or configure a Linux x86-64 runner with the required RAM and SSD,
+   then add it to this repository or your organization.
+4. Open **Actions → Trow Android Build → Run workflow** and enter the runner's
+   label (the default is `self-hosted`).
 5. Download the `trow-apks` artifact from the completed workflow run.
 
 The bundled helper extension is pinned to v0.0.1 and its SHA-256 digest is
