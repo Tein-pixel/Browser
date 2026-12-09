@@ -7,14 +7,10 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  deprecated:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up JDK 17
-      - name: This workflow is deprecated
+      - name: Deprecated workflow notice
         run: |
           echo "Use the canonical Trow WebView Android Build workflow in build.yml."
           exit 1
