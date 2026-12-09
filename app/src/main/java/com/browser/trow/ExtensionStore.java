@@ -127,7 +127,7 @@ public final class ExtensionStore {
                     + "if(!" + (allFrames ? "true" : "false") + "&&window!==window.top)return;"
                     + "function glob(p,t){var a=p.split('*'),i=0,pos=0;for(;i<a.length;i++){if(!a[i])continue;var n=t.indexOf(a[i],pos);if(n<0||(i===0&&p.charAt(0)!=='*'&&n!==0))return false;pos=n+a[i].length;}return p.charAt(p.length-1)==='*'||pos===t.length;}"
                     + "function match(p){if(p==='<all_urls>')return u.indexOf('https://')===0||u.indexOf('http://')===0;"
-                    + "var m=/^(\\\\*|https?):\\\\/\\\\/([^/]+)(\\\\/.*)$/.exec(p);if(!m)return false;"
+                    + "var m=/^(\\*|https?):\\/\\/([^/]+)(\\/.*)$/.exec(p);if(!m)return false;"
                     + "var scheme=location.protocol.slice(0,-1);if(m[1]!=='*'&&m[1]!==scheme)return false;"
                     + "return glob(m[2],location.hostname)&&glob(m[3],location.pathname);}"
                     + "if(!inc.some(match)||exc.some(match))return;"
