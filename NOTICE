@@ -1,39 +1,25 @@
 Trow third-party notices
 ========================
 
-Trow is an independent Android browser project. Its initial browser engine and
-extension implementation are derived from the following open-source projects.
+Trow is an independent Android WebView browser application.
 
-Titanium Browser for Android
-- Source: https://github.com/jqssun/android-titanium-browser
-- License: GNU General Public License version 2
-- Copyright and contributor notices remain with the upstream source.
+AndroidX WebKit
+- Artifact: androidx.webkit:webkit:1.18.0
+- Project: https://developer.android.com/jetpack/androidx/releases/webkit
+- License: Apache License 2.0
+- Copyright Android Open Source Project contributors.
 
-Titanium Extension for Android
-- Source: https://github.com/jqssun/android-titanium-extension/tree/ae324ca7c199348f6c4c20bf15474097900b5b91
-- Release asset: v0.0.1 titanium.crx (SHA-256 recorded in engine.lock)
-- License: GNU General Public License version 2
-- Copyright and contributor notices remain with the upstream source.
+Android System WebView
+- Runtime: provided and updated by the Android device vendor or distribution.
+- Project information: https://developer.android.com/develop/ui/views/layout/webapps/webview
+- Trow does not bundle or redistribute the WebView engine.
 
-Vanadium
-- Source: https://github.com/GrapheneOS/Vanadium
-- License: GNU General Public License version 2
-- Copyright GrapheneOS and contributors.
-
-Chromium
-- Source: https://chromium.googlesource.com/chromium/src
-- License: BSD 3-Clause for Chromium source unless a source file states otherwise.
-- Copyright The Chromium Authors and respective contributors.
-
-Trow changes
------------
-Trow branding, package identifier, build scripts, and documentation are maintained
-in this repository. Changes to upstream-derived files are identified in the
-corresponding patch/build overlay. Do not remove upstream copyright or license
-headers when changing source files.
+Trow source
+- The application source and project-specific changes in this repository are distributed under the repository's GPL-2.0 license.
+- The Trow name and user-supplied launcher artwork are project assets.
 
 Trademarks
-----------
-Trow is not affiliated with, endorsed by, or sponsored by Google, the Chromium
-project, GrapheneOS, or the Titanium Browser maintainers. Their names and logos
+--------
+Trow is not affiliated with, endorsed by, or sponsored by Google, Android,
+Chromium, or the Android System WebView maintainers. Names and trademarks
 remain the property of their respective owners.

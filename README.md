@@ -1,56 +1,53 @@
-# Trow
+# Trow Browser
 
-**Trow** is an Android-only Chromium browser project with Chrome extension support.
+Trow is a lightweight Android browser built on Android System WebView. This branch replaces the previous full Chromium build experiment with a Gradle Android app that can be built on GitHub-hosted Linux runners. You can start a build from GitHub Actions using a phone; no self-hosted computer or private signing secrets are required for the debug APK.
 
 | Setting | Value |
 |---|---|
-| App name | Trow |
-| Android application ID | `com.browser.trow` |
-| Platform | Android only |
-| Browser engine | Chromium + Vanadium hardening |
-| Extension layer | Titanium upstream extension patches |
-| Current pinned engine | Chromium `158.0.8127.107` |
+| App | Trow |
+| Application ID | com.browser.trow |
+| Minimum Android | Android 10 (API 29) |
+| Engine | Android System WebView |
+| UI | Native Android views, dark translucent surfaces |
+| Extension mode | Userscripts and Manifest V2/V3 content-script imports |
 
-## Project status
+## Current status
 
-This repository is at the **engine bootstrap / rebranding** stage. It contains the reproducible build wrapper and branding overlay. It does not contain a prebuilt APK yet. The first build must complete successfully and then be tested on real Android devices before Trow can be called stable.
+The WebView app source and extension-import foundation are now in the repository. The first GitHub Actions build is the next verification gate. Until Actions succeeds and the APK is installed on a real Android 10 device, this is an experimental build, not a tested release.
 
-**Current release blocker:** Chromium Android Stable has moved to `159.0.8154.58`, while the latest matching public Titanium/Vanadium source set is still `158.0.8127.107`. Trow deliberately keeps the internally consistent 158 pins rather than mixing Chromium 159 with unrebased patches. See [the engine update status](docs/UPDATING.md).
+## Extension compatibility
 
-## Why this foundation
+Trow has a compatibility layer, not a full Chrome extension runtime.
 
-Trow starts from the public [Titanium Browser for Android](https://github.com/jqssun/android-titanium-browser) source because it already integrates the Chromium extension patches, Android browser build, and install flows. Its documented extension routes include the Chrome Web Store, Opera Add-ons, Edge Add-ons, and developer-mode unpacked extensions. The upstream also carries legacy Manifest V2 compatibility. Chrome removed remaining Manifest V2 extensions from the Chrome Web Store on 31 August 2026, so Trow treats Manifest V3 as the primary target and Manifest V2 as best-effort support for trusted local CRX files. See [Chrome's Manifest V2 deprecation timeline](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline) and [upstream implementation notes](https://github.com/jqssun/android-titanium-browser#usage).
+- Userscripts: imports .user.js files and supports basic @match, @exclude, GM_addStyle, GM_getValue, GM_setValue, and GM_deleteValue.
+- ZIP/CRX: imports packages with a root manifest.json and usable content_scripts entries from Manifest V2/V3.
+- Injection timing: uses AndroidX WebKit document-start injection when the installed WebView provider exposes that feature. Otherwise it falls back to injection when page loading starts, which may be too late for some scripts.
+- Not supported: Chrome Web Store installation, background pages/service workers, extension popups/actions, most chrome.* APIs, native messaging, declarative network rules, and complete Manifest V2/V3 behavior.
 
-The helper extension package is also pinned to v0.0.1 and verified by SHA-256.
+The importer extracts the CRX payload but does not cryptographically verify CRX signatures. Imported scripts execute in the page context on the matching websites and can read or change page content. Only import code you trust. Trow shows a warning before installation and stores imports inside its private app directory.
 
-The current baseline is pinned to Titanium commit `b6a348897bff951d4990563c700856784b9f8e1e`, with Vanadium `158.0.8127.107.0`. The matching Chromium stable version is `158.0.8127.107`. Pins are kept in [engine.lock](engine.lock) so builds do not silently change when an upstream branch moves.
+## Build an APK from your phone
 
-## Build
+1. Open https://github.com/Tein-pixel/Browser/actions
+2. Select Trow WebView Android Build.
+3. Tap Run workflow (or wait for the automatic build after a push).
+4. Open the completed run and download the trow-webview-debug-apk artifact.
+5. Extract the ZIP and install app-debug.apk on an Android 10+ device.
 
-This is not a standard Android Studio/Gradle project: the app is built through Chromium's GN/Ninja toolchain and the supplied Bash scripts. The full Chromium build is resource-intensive. We recommend a Linux build machine with at least 32 GB RAM and 200 GB of free SSD space. The standard GitHub-hosted Linux runner has only 14 GB of SSD storage and cannot satisfy Chromium's 100 GB minimum. A provisioned larger or self-hosted Linux runner is required for the full APK build.
+The debug APK is signed with Gradle's debug key and is intended for testing. No JKS secrets or Linux self-hosted runner are required. A production release signing setup is a separate future task.
 
-1. Read [docs/BUILD.md](docs/BUILD.md).
-2. Configure the signing secrets described there.
-3. Run **Actions → Trow Android Build → Run workflow**, or run `bash scripts/build-trow.sh` on Linux.
-4. Install the generated APK and complete the device test checklist in [docs/TESTING.md](docs/TESTING.md).
+## Project structure
 
-The build produces both `armeabi-v7a` and `arm64-v8a` APKs, subject to successful upstream compilation. Lightweight project and branding regression tests run automatically on every push and pull request.
+- app/: Android app, browser UI, WebView setup, extension importer and script injection.
+- .github/workflows/build.yml: GitHub-hosted Android build and APK artifact upload.
+- docs/ARCHITECTURE.md: runtime and extension boundaries.
+- docs/BUILD.md: phone-only build steps and troubleshooting.
+- docs/TESTING.md: manual Android 10 and extension checks.
 
-## Project quality controls
+## Performance direction
 
-- Lightweight regression tests run on every push and pull request.
-- A daily workflow checks pinned Titanium, official Chromium Android Stable, and helper-extension releases.
-- Build scripts verify source pins, package ID, app label, engine version, both ABI outputs, and the helper-extension checksum.
-- See [SECURITY.md](SECURITY.md) and [CONTRIBUTING.md](CONTRIBUTING.md).
+WebView avoids compiling and packaging a private Chromium engine in this repository. Runtime memory, battery, launch speed, and scrolling still depend on the Android System WebView provider, the pages opened, and installed scripts. Trow does not claim benchmark improvements until measurements are taken on a real device.
 
-## Product direction
+## License and identity
 
-Trow's priorities are predictable behavior, low memory overhead, responsive navigation, safe defaults, and a usable mobile extension experience. Performance will be tuned from measurements on real devices; no browser can honestly promise zero bugs or zero lag on every Android device.
-
-Planned product features and release gates are tracked in [docs/ROADMAP.md](docs/ROADMAP.md). Technical decisions are recorded in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Engine pin updates are monitored daily and documented in [docs/UPDATING.md](docs/UPDATING.md).
-
-## Licensing and credits
-
-The browser is based on GPL-2.0 upstream work. Trow's build wrapper and modifications are distributed under GPL-2.0-only. Chromium retains its upstream BSD-3-Clause licensing and Vanadium/Titanium notices must remain with redistributed source and binaries. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
-
-Trow is an independent project. It is not affiliated with or endorsed by GrapheneOS, Chromium, Google, or the Titanium maintainers.
+Trow's source is distributed under the repository license. AndroidX WebKit is an external dependency; see NOTICE. Trow is independent and is not affiliated with Google, Chromium, or the Android System WebView maintainers.

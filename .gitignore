@@ -1,13 +1,10 @@
-.build/
-build/
-out/
-chromium/
-depot_tools/
+.gradle/
+.idea/
+**/build/
+local.properties
 *.jks
 *.keystore
 *.apk
 *.aab
-*.properties
-local.properties
 *.log
 .DS_Store

@@ -1,32 +1,21 @@
 # Contributing to Trow
 
-Trow is an Android-only Chromium browser project. Contributions should keep the
-engine reproducible, mobile-friendly, and secure.
+Trow is an Android WebView browser. Contributions should keep the app lightweight, compatible with Android 10+, and honest about the limited extension runtime.
 
 ## Before changing code
 
-1. Read [ARCHITECTURE.md](docs/ARCHITECTURE.md), [UPDATING.md](docs/UPDATING.md),
-   and [SECURITY.md](SECURITY.md).
-2. Keep Chromium, Titanium, Vanadium, and helper-extension source versions
-   pinned in `engine.lock`.
-3. Avoid adding background services or telemetry unless there is a measured
-   user benefit and a documented privacy impact.
-4. Do not disable Chromium security features for performance measurements.
+1. Read docs/ARCHITECTURE.md, docs/BUILD.md, and SECURITY.md.
+2. Keep the minimum Android API at 29 unless the project requirements are deliberately changed.
+3. Do not add background services, telemetry, auto-sync, or expensive visual effects without a documented benefit.
+4. Do not expose JavaScript-to-native bridges to arbitrary websites.
+5. Do not describe userscript or content-script imports as full Chrome extension support.
 
 ## Validation
 
-Run:
+Use the GitHub Actions workflow named Trow WebView Android Build. It builds the debug APK on a GitHub-hosted Ubuntu runner and uploads the artifact.
 
-```bash
-bash scripts/validate-project.sh
-```
+A successful Gradle build is not a substitute for installing and testing the APK on Android 10. Follow docs/TESTING.md and record the WebView provider version.
 
-For engine or patch changes, build both supported Android ABIs on a provisioned
-Linux host and follow [TESTING.md](docs/TESTING.md). A successful static test
-does not replace an APK build or device testing.
+## Extension changes
 
-## Upstream changes
-
-Prefer a minimal Trow overlay over copying large upstream source areas. Keep
-third-party copyright and license notices intact, document the upstream commit,
-and test patch application against the exact pinned source revision.
+Validate archive paths, compressed and uncompressed sizes, manifest structure, script match patterns, and disabled-state behavior. Imported code is untrusted and executes in the page context. Preserve the install warning and do not claim that CRX publisher signatures are verified unless a real cryptographic verifier and test vectors are added.

@@ -1,111 +1,41 @@
-# Building Trow
+# Build Trow from a phone
 
 ## Requirements
 
-- Ubuntu 24.04 x86-64 is the reference build environment.
-- Git, Python 3, Java tooling, and the Chromium `depot_tools` toolchain are
-  installed/managed by the upstream build process.
-- Chromium's Android build guide lists 8 GB RAM as a minimum, recommends more
-  than 16 GB, and requires at least 100 GB of free disk space. Trow recommends
-  32 GB RAM and 200 GB free SSD space for a less constrained build.
-- Reliable internet access; the Chromium source and Android dependencies are
-  large. Android Chromium builds are supported on Linux, not Windows or macOS.
-- See the [official Chromium Android build requirements](https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md).
-- Do not use the Redmi 9C or a low-memory laptop as the Chromium build host.
-  Use the phone only for APK testing.
+A phone with a browser and access to the GitHub repository is enough to start the hosted build. GitHub Actions performs the Android build on an ephemeral Ubuntu runner. No local PC, self-hosted runner, JKS file, or signing secret is needed for the debug APK.
 
-The standard GitHub-hosted Linux runner for a public repository has 14 GB of
-SSD storage. That is not enough for Chromium's documented 100 GB free-space
-minimum, so it is intentionally not the default for the full build. A
-configured larger runner or a self-hosted Linux x86-64 machine is required. See
-[GitHub-hosted runner specifications](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
-and the [Chromium Android build requirements](https://chromium.googlesource.com/chromium/src/+/main/docs/android_build_instructions.md).
+The project uses:
+- JDK 17
+- Gradle 9.6.0
+- Android Gradle Plugin 9.5.0
+- Android SDK 36 for compilation
+- AndroidX WebKit 1.18.0
+- Minimum Android API 29 (Android 10)
 
-For a repeatable local build, Trow recommends 32 GB RAM and 200 GB free SSD
-space. The script's default preflight minimum remains 8 GiB RAM and 100 GiB
-free space, matching Chromium's published floor.
+The APK target is API 35 while compile SDK is API 36. The app uses the platform WebView supplied by the device.
 
-## Build model
+## GitHub Actions steps
 
-This is a Chromium source build, not an Android Studio Gradle import. The wrapper invokes the upstream Chromium GN/Ninja build, which compiles the browser engine and Android APKs.
+1. Open the repository's Actions tab.
+2. Select Trow WebView Android Build.
+3. Tap Run workflow and keep the default branch/ref selection.
+4. Wait for the run to finish. A green check means Gradle completed; a red cross means the logs need inspection.
+5. Open the completed run's Artifacts section and download trow-webview-debug-apk.
+6. Extract the downloaded ZIP and install app-debug.apk on the Android device.
 
-## Local build
+Pushes to branches also trigger the build automatically. Pull requests targeting main run the same build.
 
-Create a persistent signing key and a text properties file. Keep both private.
-Do not commit either file.
+## Debug APK signing
 
-Example properties file:
+Gradle automatically creates and uses its standard debug keystore. This is appropriate for personal testing only. A debug APK cannot be used as a production release, and a separately signed release cannot be installed as an update over a build signed with a different key.
 
-```properties
-keyAlias=trow
-keyPassword=YOUR_KEY_PASSWORD
-storePassword=YOUR_STORE_PASSWORD
-```
+A future release workflow should use a persistent signing key stored only in GitHub Actions Secrets. Never paste signing keys, passwords, or private keystore files into a chat or commit them to the repository.
 
-Generate a persistent keystore using `keytool`, then base64-encode the two files.
-For example:
+## Common failures
 
-```bash
-keytool -genkeypair -v -keystore trow-release.jks -storetype JKS \\
-  -keyalg RSA -keysize 4096 -validity 10000 -alias trow
-```
+- SDK license / platform failure: inspect the setup-android and sdkmanager steps; the workflow installs Android SDK 36 and Build Tools 36.0.0.
+- Gradle / AGP mismatch: keep Gradle 9.6.0 paired with AGP 9.5.0 unless both are deliberately upgraded together.
+- Dependency resolution failure: check whether the runner can reach Google Maven and Maven Central.
+- No APK artifact: the upload step runs only after assembleDebug succeeds. Open the Gradle log and locate the first actual compilation or dependency error.
 
-Use the same passwords in `local.properties` that you entered in `keytool`.
-
-- `LOCAL_TEST_JKS`: base64 of the properties file above.
-- `STORE_TEST_JKS`: base64 of the persistent JKS keystore.
-
-On Linux, encode without line wraps:
-
-```bash
-base64 -w0 local.properties
-base64 -w0 trow-release.jks
-```
-
-Export the resulting strings as environment variables, then run:
-
-```bash
-export LOCAL_TEST_JKS='...'
-export STORE_TEST_JKS='...'
-bash scripts/build-trow.sh
-```
-
-The first build downloads Chromium and Android dependencies and can take a long
-time. Subsequent builds can reuse the generated source/build tree in
-`.build/engine`.
-
-## GitHub Actions build
-
-1. Open **Settings → Secrets and variables → Actions** in this repository.
-2. Add `LOCAL_TEST_JKS` and `STORE_TEST_JKS`.
-3. Register or configure a Linux x86-64 runner with the required RAM and SSD,
-   then add it to this repository or your organization.
-4. Open **Actions → Trow Android Build → Run workflow** and enter the runner's
-   label (the default is `self-hosted`).
-5. Download the `trow-apks` artifact from the completed workflow run.
-
-The bundled helper extension is pinned to v0.0.1 and its SHA-256 digest is
-checked during the build. To update it, change the version and digest in
-engine.lock and rerun the extension test checklist. The pinned source commit
-is recorded in the same file and linked from NOTICE.
-
-The signing key must remain the same between updates. Changing it will prevent
-Android from installing the new APK over an existing Trow installation.
-
-## Output and verification
-
-The build wrapper looks for the generated APKs under:
-
-```text
-.build/engine/chromium/src/out/release/
-```
-
-It verifies that the APK package name is `com.browser.trow` and that the
-launcher label is `Trow`. It then prints SHA-256 checksums.
-
-## Reproducibility
-
-The engine source commit and Vanadium tag are recorded in `engine.lock`.
-Do not update either pin independently. When changing the upstream revision,
-verify that the selected Titanium commit's Vanadium submodule points to the
-same Vanadium commit/tag recorded in the lock file.
+The build artifact is a debug APK. Building successfully does not prove that all websites or imported scripts work correctly on a physical device.

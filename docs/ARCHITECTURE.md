@@ -1,79 +1,68 @@
 # Trow architecture
 
-## Build model
+## Runtime
 
-Trow uses a pinned upstream source tree instead of embedding Android WebView.
-The upstream Chromium build contains the browser runtime and the extension
-patches. The wrapper in this repository fetches that source, applies Trow's
-small branding overlay, and invokes the upstream Android build.
+Trow is a native Android shell around the Android System WebView installed on the device. The app does not embed or compile Chromium source.
 
 ```text
-Trow repository
-  ├─ engine.lock                 pinned upstream revisions and app id
-  ├─ scripts/build-trow.sh       fetch, pin, brand, build, verify
-  ├─ scripts/apply-branding.sh   app id, app label, launcher icon
-  └─ branding/icon.svg           original Trow launcher mark
-          |
-          v
-Titanium Browser for Android
-  ├─ Vanadium patch series       security hardening over Chromium
-  ├─ Titanium patch series       mobile extension support and browser changes
-  ├─ Chromium source             Blink, V8, network stack, Android browser
-  └─ Android package             com.browser.trow
-          |
-          v
-Trow APKs (armeabi-v7a and arm64-v8a)
+Trow Android app
+  ├─ Native toolbar and navigation controls
+  ├─ WebView browser surface
+  ├─ ExtensionStore
+  │    ├─ .user.js parser
+  │    ├─ ZIP / CRX archive importer
+  │    └─ Manifest V2/V3 content_scripts reader
+  └─ Script injection
+       ├─ AndroidX WebKit document-start API (when supported)
+       └─ onPageStarted fallback
+              |
+              v
+       Android System WebView provider
 ```
 
-## Why not Android WebView
+The System WebView provider is updated independently of Trow. Site rendering, engine security fixes, codec support, and some modern Web APIs depend on the provider version available on the device.
 
-Android WebView is a web rendering component. It does not provide a complete
-Chrome extension host, extension service worker lifecycle, Chrome Web Store
-installation flow, or the browser-side extension APIs that this project needs.
-A plain WebView wrapper would therefore fail the main product requirement.
+## Extension compatibility boundary
 
-## Extension compatibility
+Android WebView is a renderer, not a Chrome extension host. Trow implements a deliberately limited compatibility layer:
 
-The upstream browser patch set documents:
-- installation from Chrome Web Store, Opera Add-ons, and Edge Add-ons;
-- loading unpacked extensions through `chrome://extensions` for development;
-- legacy Manifest V2 compatibility;
-- extension toolbar and popup integration.
+| Feature | Status |
+|---|---|
+| .user.js import | Supported |
+| Basic userscript metadata: @name, @match, @exclude | Supported |
+| GM_addStyle, GM_getValue, GM_setValue, GM_deleteValue | Basic compatibility |
+| ZIP/CRX container parsing | Supported with validation limits |
+| Manifest V2/V3 content_scripts | Supported subset |
+| CSS listed by content scripts | Inlined before script execution |
+| Document-start injection | Conditional on WebView provider feature |
+| Late injection fallback | Available, not equivalent to document-start |
+| Background pages / service workers | Not supported |
+| Toolbar popup/action | Not supported |
+| Most chrome.* extension APIs | Not supported |
+| Chrome Web Store installation | Not supported |
+| Signature verification for CRX | Not implemented |
 
-Manifest V3 is Trow's primary compatibility target. Chrome removed remaining
-Manifest V2 extensions from the Chrome Web Store on 31 August 2026, and Chrome
-138/139 retired the standard MV2 path. Titanium carries patches that retain
-legacy MV2 capability, but that does not restore MV2 listings to the Chrome Web
-Store. Treat MV2 as best-effort for trusted local CRX packages only. See the
-[official Chrome deprecation timeline](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline).
+Only HTTP and HTTPS page origins are eligible. Match patterns are used to build allowed-origin rules and are checked again by the injected script. Content scripts are executed in the page's JavaScript context; this is less isolated than a full browser extension execution world. The basic GM_* value helpers currently use page-origin localStorage and are not a secure secret store; the website can inspect that storage.
 
-Extension compatibility is not universal. An extension can still fail when it
-depends on unsupported desktop-only APIs, desktop UI assumptions, native
-messaging hosts, or services unavailable on Android. The acceptance tests must
-cover Manifest V3 first, then legacy Manifest V2 CRX samples separately.
+The importer accepts a ZIP or CRX only when a root manifest.json contains a readable content_scripts entry. It rejects unsafe archive paths, caps the compressed input at 32 MB, caps extracted content at 48 MB, and limits an archive to 512 entries. These are defensive limits, not a guarantee that an imported script is safe.
 
-The bundled helper extension is pinned to Titanium Extension v0.0.1 and
-source commit ae324ca7c199348f6c4c20bf15474097900b5b91. Its CRX is checked
-against the published SHA-256 digest during the build. It is an upstream
-component, not a Trow-authored extension; its GPL-2.0 source remains available
-from the linked public repository. Its branding and responsibilities must be
-reviewed before a public Trow release.
+CRX2/CRX3 headers are parsed to find the ZIP payload. The importer does not validate the CRX publisher signature or package identity. A user confirmation is required before extraction and installation. Treat CRX files as untrusted code unless you have independently verified their source.
+
+## Security defaults
+
+- No JavaScript-to-native bridge is exposed to websites or content scripts.
+- Local file access and content-URI access are disabled in WebView.
+- Mixed content is blocked.
+- Non-HTTP(S) navigation is blocked by the in-app WebView.
+- TLS certificate errors are cancelled; the app does not offer a bypass.
+- WebView permission requests are denied by default.
+- JavaScript is enabled for normal browsing; therefore the app relies on WebView's origin model and does not enable file URL access.
+- Imported scripts can read and modify page content on matching origins; users must only import scripts they trust.
 
 ## Performance strategy
 
-Performance work must be evidence-led:
-1. Establish cold-start, warm-start, page-load, scroll, memory, and battery
-   baselines on at least one low-memory device and one modern device.
-2. Avoid adding background services, telemetry, sync, or always-on work without
-   a measured user benefit.
-3. Keep tab lifecycle, renderer process, cache, and extension costs visible in
-   profiling. Extensions are a user-controlled source of extra memory usage.
-4. Do not disable Chromium security features simply to improve benchmark scores.
-5. Re-run the device matrix after every Chromium or Vanadium update.
+Keep the native shell lightweight: no background service, no telemetry, no auto-sync, no continuous animation, and no full-screen blur. Avoid keeping extra WebViews alive. Prefer short transitions and translucent solid-color surfaces over expensive blur effects. Benchmark on the target Android 10 device before claiming RAM, battery, or scrolling improvements.
 
-## Update policy
+## Deferred work
 
-The versions in `engine.lock` are pinned. An upstream update is a deliberate
-change: update the source commit and matching Vanadium commit/tag together,
-build both ABIs, review upstream changes, then run all tests in
-[TESTING.md](TESTING.md). Do not track a moving `main` branch in release builds.
+Multi-tab management, bookmarks/history UI, download management, per-site script permissions, extension update flows, and a dedicated release signing key are not part of the initial foundation. They must be added and tested without weakening the security defaults above.
