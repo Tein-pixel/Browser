@@ -34,6 +34,12 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
+      - name: Restore persistent debug signing key
+        id: debug-signing-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: trow-webview-debug-keystore-v1
       - name: Build debug APK
         run: gradle --no-daemon --stacktrace assembleDebug
       - name: Verify APK metadata
@@ -41,9 +47,11 @@ jobs:
           set -euo pipefail
           APK=app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
+          test -s "$HOME/.android/debug.keystore"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.browser.trow'"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "sdkVersion:'29'"
           sha256sum "$APK" | tee app-debug.apk.sha256
+          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep "SHA256:" | tee debug-signing-cert.sha256
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -51,5 +59,6 @@ jobs:
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app-debug.apk.sha256
+            debug-signing-cert.sha256
           if-no-files-found: error
           retention-days: 14

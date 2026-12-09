@@ -16,7 +16,7 @@ Trow is a lightweight Android browser prototype for Android 10+ using the Androi
 
 ## Build without a local computer
 
-GitHub Actions builds a debug APK on GitHub-hosted Ubuntu. Open Actions → Trow WebView Android Build → Run workflow, then download the trow-webview-debug-apk artifact. No self-hosted runner or signing secrets are required.
+GitHub Actions builds a debug APK on GitHub-hosted Ubuntu. A repository Actions cache retains the debug signing key between builds on this branch so subsequent debug APKs can update the existing installation without changing the app signature. This is a development/debug signing key, not a Play Store release key. Open Actions → Trow WebView Android Build → Run workflow, then download the trow-webview-debug-apk artifact. No self-hosted runner or signing secrets are required.
 
 ## Extension compatibility (Option 1)
 
