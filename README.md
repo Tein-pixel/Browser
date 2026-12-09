@@ -8,7 +8,9 @@ Trow is a lightweight Android browser prototype for Android 10+ using the Androi
 - Rounded browser surface and translucent native controls; no expensive full-screen blur.
 - Search provider selector embedded in the address bar.
 - Google, Microsoft Bing, Naver, DuckDuckGo, Brave Search, and Ecosia are supported. The selected provider is saved locally.
-- Back, forward, home, reload, and extension manager controls.
+- Back, forward, home, reload, and a browser menu for Desktop site, extensions, and search settings.
+- Desktop Site can be enabled per website; Trow stores each site's preference and switches the WebView User-Agent to a desktop profile.
+- Website cookies are explicitly accepted and flushed when Trow is paused or destroyed. DOM Storage remains enabled and the normal WebView cache is retained across app launches.
 - Web downloads are handed to Android DownloadManager and saved to the public Downloads folder.
 - Website file-upload controls open Android's document picker.
 
@@ -28,7 +30,7 @@ This is not a full Chrome extension runtime. Background/service workers, extensi
 
 ## Current limitations
 
-Trow intentionally keeps one active WebView to limit memory use. Full multi-tab sessions, bookmarks/history UI, private browsing, sync, and per-site permission UI are not implemented yet. Camera, microphone, and geolocation requests are denied by default. Actual performance and extension compatibility still require testing on physical Android 10 hardware and different WebView provider versions.
+Trow intentionally keeps one active WebView to limit memory use. Full multi-tab sessions, bookmarks/history UI, private browsing, sync, and per-site permission UI are not implemented yet. Desktop rendering depends on each site's support for desktop layouts; it does not add Chrome extension APIs or Chrome Web Store installation. Camera, microphone, and geolocation requests are denied by default. Persistent website sign-in depends on the site's own cookie expiry and authentication policy; sites that deliberately issue short-lived/session-only authentication may still require signing in again. Actual performance and extension compatibility still require testing on physical Android 10 hardware and different WebView provider versions.
 
 ## Build
 

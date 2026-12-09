@@ -44,6 +44,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.Set;
 
 public final class MainActivity extends Activity {
@@ -71,6 +73,7 @@ public final class MainActivity extends Activity {
     private EditText addressBar;
     private TextView searchEngineButton;
     private String selectedSearchEngine = "Google";
+    private String mobileUserAgent;
     private ValueCallback<Uri[]> pendingFileCallback;
     private FrameLayout webHost;
     private View progressTrack;
@@ -191,7 +194,7 @@ public final class MainActivity extends Activity {
         dock.addView(navAction("↻", "Reload", () -> {
             if (webView != null) webView.reload();
         }), weightParams());
-        dock.addView(navAction("＋", "Extensions", this::showExtensionManager), weightParams());
+        dock.addView(navAction("⋯", "Browser menu", this::showBrowserMenu), weightParams());
     }
 
     private LinearLayout.LayoutParams weightParams() {
@@ -281,6 +284,115 @@ public final class MainActivity extends Activity {
         return button;
     }
 
+    private String getCurrentHttpHost() {
+        String url = webView == null ? lastRequestedUrl : webView.getUrl();
+        if (url == null || url.trim().isEmpty()) return null;
+        try {
+            Uri uri = Uri.parse(url);
+            String scheme = uri.getScheme();
+            String host = uri.getHost();
+            if (host == null || host.trim().isEmpty()
+                    || scheme == null
+                    || !("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))) {
+                return null;
+            }
+            return host.toLowerCase(Locale.ROOT);
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private boolean isDesktopSiteEnabled(String host) {
+        if (host == null) return false;
+        return getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE)
+                .getBoolean("desktop_site:" + host, false);
+    }
+
+    private void setDesktopSiteEnabled(String host, boolean enabled) {
+        if (host == null) return;
+        getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE).edit()
+                .putBoolean("desktop_site:" + host, enabled)
+                .apply();
+    }
+
+    private String buildDesktopUserAgent(String originalMobileUserAgent) {
+        String version = "120.0.0.0";
+        if (originalMobileUserAgent != null) {
+            Matcher matcher = Pattern.compile("Chrome/([0-9.]+)").matcher(originalMobileUserAgent);
+            if (matcher.find()) version = matcher.group(1);
+        }
+        return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                + "(KHTML, like Gecko) Chrome/" + version + " Safari/537.36";
+    }
+
+    private void applyUserAgentForUrl(String url) {
+        if (webView == null) return;
+        WebSettings settings = webView.getSettings();
+        if (mobileUserAgent == null || mobileUserAgent.trim().isEmpty()) {
+            mobileUserAgent = settings.getUserAgentString();
+        }
+        String host = null;
+        try {
+            Uri uri = Uri.parse(url == null ? "" : url);
+            String scheme = uri.getScheme();
+            if (scheme != null && ("http".equalsIgnoreCase(scheme)
+                    || "https".equalsIgnoreCase(scheme))) {
+                host = uri.getHost();
+            }
+        } catch (RuntimeException ignored) { }
+        boolean desktop = host != null && isDesktopSiteEnabled(host.toLowerCase(Locale.ROOT));
+        String desired = desktop ? buildDesktopUserAgent(mobileUserAgent) : mobileUserAgent;
+        if (!desired.equals(settings.getUserAgentString())) {
+            settings.setUserAgentString(desired);
+        }
+    }
+
+    private void toggleDesktopSiteForCurrentHost() {
+        String host = getCurrentHttpHost();
+        if (host == null) {
+            Toast.makeText(this, "Open a website before enabling Desktop site.",
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean enabled = !isDesktopSiteEnabled(host);
+        setDesktopSiteEnabled(host, enabled);
+        applyUserAgentForUrl("https://" + host + "/");
+        if (webView != null) webView.reload();
+        Toast.makeText(this, (enabled ? "Desktop site enabled for " : "Mobile site enabled for ")
+                + host, Toast.LENGTH_SHORT).show();
+    }
+
+    private void showBrowserMenu() {
+        String host = getCurrentHttpHost();
+        String desktopLabel;
+        if (host == null) {
+            desktopLabel = "Desktop site (open a website first)";
+        } else {
+            desktopLabel = (isDesktopSiteEnabled(host) ? "✓ " : "□ ")
+                    + "Desktop site · " + host;
+        }
+        String[] items = {desktopLabel, "Extensions", "Search engine"};
+        new AlertDialog.Builder(this)
+                .setTitle("Trow menu")
+                .setItems(items, (dialog, which) -> {
+                    if (which == 0) {
+                        toggleDesktopSiteForCurrentHost();
+                    } else if (which == 1) {
+                        showExtensionManager();
+                    } else if (which == 2) {
+                        showSearchEnginePicker();
+                    }
+                })
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
+    private void flushWebCookies() {
+        try {
+            CookieManager.getInstance().flush();
+        } catch (RuntimeException ignored) { }
+    }
+
     private void createWebView() {
         webView = new WebView(this);
         webView.setBackgroundColor(COLOR_BG);
@@ -288,6 +400,9 @@ public final class MainActivity extends Activity {
         webView.setHorizontalScrollBarEnabled(false);
         webView.setScrollBarStyle(View.SCROLLBARS_INSIDE_OVERLAY);
         WebSettings settings = webView.getSettings();
+        mobileUserAgent = settings.getUserAgentString();
+        CookieManager.getInstance().setAcceptCookie(true);
+        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setDatabaseEnabled(false);
@@ -368,6 +483,7 @@ public final class MainActivity extends Activity {
             destination = buildSearchUrl(input);
         }
         hideKeyboard();
+        applyUserAgentForUrl(destination);
         webView.loadUrl(destination);
     }
 
@@ -559,11 +675,13 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         if (webView != null) webView.onPause();
+        flushWebCookies();
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
+        flushWebCookies();
         for (ScriptHandler handler : scriptHandlers) {
             try { handler.remove(); } catch (RuntimeException ignored) { }
         }
@@ -588,7 +706,10 @@ public final class MainActivity extends Activity {
         public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
             super.onPageStarted(view, url, favicon);
             lastRequestedUrl = url == null ? "" : url;
-            if (url != null && !url.startsWith("https://trow.local/")) addressBar.setText(url);
+            if (url != null && !url.startsWith("https://trow.local/")) {
+                addressBar.setText(url);
+                applyUserAgentForUrl(url);
+            }
         }
 
         @Override
@@ -607,7 +728,11 @@ public final class MainActivity extends Activity {
         public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
             Uri uri = request.getUrl();
             String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
-            return !("http".equals(scheme) || "https".equals(scheme));
+            if ("http".equals(scheme) || "https".equals(scheme)) {
+                applyUserAgentForUrl(uri.toString());
+                return false;
+            }
+            return true;
         }
 
         @Override
@@ -624,7 +749,10 @@ public final class MainActivity extends Activity {
             webView = null;
             createWebView();
             refreshExtensionScripts();
-            if (restore != null && restore.startsWith("http") && !restore.startsWith("https://trow.local/")) webView.loadUrl(restore);
+            if (restore != null && restore.startsWith("http") && !restore.startsWith("https://trow.local/")) {
+                applyUserAgentForUrl(restore);
+                webView.loadUrl(restore);
+            }
             else showHome();
             return true;
         }

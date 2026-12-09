@@ -9,7 +9,8 @@ Trow uses the Android System WebView already provided by the device, so this rep
 - No telemetry, auto-sync, continuous shimmer, particles, or full-screen backdrop blur.
 - Solid translucent surfaces with short outlines and rounded corners.
 - A clean empty home page avoids rendering unnecessary text panels or a second search field.
-- Search-provider choice is stored locally; no provider widgets, trackers, or background sync are added.
+- Search-provider and per-site desktop-mode choices are stored locally; no provider widgets, trackers, or background sync are added.
+- Cookie flushing happens on lifecycle transitions, not continuously; normal WebView cache and DOM Storage remain enabled.
 
 ## Runtime variables
 

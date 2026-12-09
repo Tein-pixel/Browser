@@ -7,10 +7,12 @@
 - [x] Add persistent search-provider selection (Google, Bing, Naver, DuckDuckGo, Brave, Ecosia).
 - [x] Replace the populated start page with a clean blank surface and rounded translucent shell.
 - [x] Add Android DownloadManager downloads and HTML file-input picker.
+- [x] Add per-site Desktop Site toggle with persisted User-Agent preference.
+- [x] Persist WebView cookies on pause/destroy; retain DOM Storage and default cache on restart.
 - [x] Add userscript/content-script importer and local extension store.
 - [x] Add GitHub-hosted Android debug APK workflow.
 - [ ] Verify CI build and download artifact.
-- [ ] Install and smoke-test on Android 10.
+- [ ] Install and smoke-test on Android 10, including desktop UA and login persistence.
 
 ## Phase 2 — extension compatibility
 - [x] Import .user.js, ZIP, and CRX containers.

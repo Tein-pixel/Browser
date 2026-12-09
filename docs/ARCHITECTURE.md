@@ -7,7 +7,7 @@ Trow is a native Android shell around the Android System WebView installed on th
 ```text
 Trow Android app
   ├─ Omnibox with persistent search-provider selector
-  ├─ Rounded translucent navigation dock
+  ├─ Rounded translucent navigation dock and browser menu
   ├─ WebView browser surface
   ├─ ExtensionStore
   │    ├─ .user.js parser
@@ -15,7 +15,7 @@ Trow Android app
   │    └─ Manifest V2/V3 content_scripts reader
   └─ Script injection
        ├─ AndroidX WebKit document-start API (when supported)
-       └─ onPageStarted fallback
+       └─ onPageFinished fallback
               |
               v
        Android System WebView provider
@@ -28,6 +28,12 @@ The System WebView provider is updated independently of Trow. Site rendering, en
 The start page is intentionally blank; search and URL entry happen only in the top address field. The search-provider selector is stored in app preferences and supports Google, Microsoft Bing, Naver, DuckDuckGo, Brave Search, and Ecosia. Website downloads are delegated to Android DownloadManager and written to the public Downloads folder. HTML file inputs are handled by the Android document picker.
 
 The native shell uses translucent solid-color fills and rounded clipping. It does not use continuous blur or animated background effects. One active WebView is kept alive; a multi-WebView tab implementation is deferred because it would increase renderer memory use.
+
+## Desktop mode and session persistence
+
+Desktop Site is a per-host preference stored in app SharedPreferences. For enabled hosts, Trow changes the WebView User-Agent to a desktop Linux/Chrome-style profile using the Chrome major/full version exposed by the installed WebView provider. The preference is applied before address-bar navigation and when link navigation is intercepted; it is restored after renderer recreation. Desktop mode changes the website's requested layout only; it does not turn WebView into desktop Chromium or provide extension APIs.
+
+Cookie acceptance is explicitly enabled, DOM Storage stays enabled, and cache mode remains LOAD_DEFAULT. CookieManager.flush() is called when the Activity pauses and before it is destroyed so WebView cookie changes are written to persistent storage. Trow does not clear cookies, DOM Storage, or cache during startup. Authentication can still expire when a website expires its own session cookie or requires re-authentication; this behavior cannot be overridden safely by the browser.
 
 ## Extension compatibility boundary
 
@@ -63,6 +69,7 @@ CRX2/CRX3 headers are parsed to find the ZIP payload. The importer does not vali
 - Non-HTTP(S) navigation is blocked by the in-app WebView.
 - TLS certificate errors are cancelled; the app does not offer a bypass.
 - WebView permission requests are denied by default.
+- Website cookies are accepted and flushed on Activity pause/destroy; DOM Storage and default disk cache are retained.
 - JavaScript is enabled for normal browsing; therefore the app relies on WebView's origin model and does not enable file URL access.
 - Imported scripts can read and modify page content on matching origins; users must only import scripts they trust.
 
