@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.browser.trow'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.browser.trow'
+        minSdk 29
+        targetSdk 35
+        versionCode 3
+        versionName '1.2.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix ''
+            versionNameSuffix '-debug'
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    packaging {
+        resources { excludes += ['/META-INF/AL2.0', '/META-INF/LGPL2.1'] }
+    }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.14.0'
+}
