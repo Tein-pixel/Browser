@@ -105,10 +105,6 @@ public final class ExtensionStore {
                 if ("*".equals(scheme) || "http".equals(scheme)) origins.add("http://" + host);
                 if ("*".equals(scheme) || "https".equals(scheme)) origins.add("https://" + host);
             }
-            if (origins.isEmpty()) {
-                origins.add("http://*");
-                origins.add("https://*");
-            }
             return origins;
         }
 

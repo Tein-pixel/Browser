@@ -155,6 +155,7 @@ public final class MainActivity extends Activity {
         progressTrack.setBackgroundColor(0xFF6CCBFF);
         FrameLayout.LayoutParams progressParams = new FrameLayout.LayoutParams(0, dp(2), Gravity.TOP);
         webHost.addView(progressTrack, progressParams);
+        progressTrack.bringToFront();
 
         LinearLayout dock = new LinearLayout(this);
         dock.setGravity(Gravity.CENTER);
