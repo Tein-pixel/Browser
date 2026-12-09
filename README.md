@@ -1,6 +1,16 @@
 # Trow WebView
 
-Trow is an Android 10+ lightweight browser prototype using Android System WebView.
+Trow is a lightweight Android browser prototype for Android 10+ using the Android System WebView already installed on the device.
+
+## Browser interface
+
+- Clean blank start page: the address/search bar is the only top control.
+- Rounded browser surface and translucent native controls; no expensive full-screen blur.
+- Search provider selector embedded in the address bar.
+- Google, Microsoft Bing, Naver, DuckDuckGo, Brave Search, and Ecosia are supported. The selected provider is saved locally.
+- Back, forward, home, reload, and extension manager controls.
+- Web downloads are handed to Android DownloadManager and saved to the public Downloads folder.
+- Website file-upload controls open Android's document picker.
 
 ## Build without a local computer
 
@@ -12,13 +22,13 @@ GitHub Actions builds a debug APK on GitHub-hosted Ubuntu. Open Actions → Trow
 - Import ZIP and CRX containers with a root manifest.json.
 - Read Manifest V2/V3 content_scripts JavaScript and CSS.
 - Enable, disable, and remove imported entries.
-- Inject at document start when AndroidX WebKit exposes that feature; otherwise use a later fallback.
+- Inject at document start where the installed Android System WebView supports it; otherwise use a later page-finished fallback.
 
-This is not a full Chrome extension runtime. Background/service workers, extension popups, options pages, native messaging, most chrome.* APIs, and Chrome Web Store installation are not implemented. CRX signature verification is not implemented; only import files from sources you trust. Userscripts can read and modify matching pages.
+This is not a full Chrome extension runtime. Background/service workers, extension popups, options pages, native messaging, most chrome.* APIs, and Chrome Web Store installation are not implemented. CRX signature verification is not implemented; only import files from sources you trust. Imported scripts can read and modify matching web pages.
 
 ## Current limitations
 
-Early shell only: no full tab manager, bookmarks/history UI, downloads manager, incognito, sync, or per-site permission UI. Camera, microphone, and geolocation requests are denied by default. No physical Android 10 runtime test has been completed.
+Trow intentionally keeps one active WebView to limit memory use. Full multi-tab sessions, bookmarks/history UI, private browsing, sync, and per-site permission UI are not implemented yet. Camera, microphone, and geolocation requests are denied by default. Actual performance and extension compatibility still require testing on physical Android 10 hardware and different WebView provider versions.
 
 ## Build
 

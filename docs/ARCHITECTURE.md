@@ -6,7 +6,8 @@ Trow is a native Android shell around the Android System WebView installed on th
 
 ```text
 Trow Android app
-  ├─ Native toolbar and navigation controls
+  ├─ Omnibox with persistent search-provider selector
+  ├─ Rounded translucent navigation dock
   ├─ WebView browser surface
   ├─ ExtensionStore
   │    ├─ .user.js parser
@@ -20,7 +21,13 @@ Trow Android app
        Android System WebView provider
 ```
 
-The System WebView provider is updated independently of Trow. Site rendering, engine security fixes, codec support, and some modern Web APIs depend on the provider version available on the device.
+The System WebView provider is updated independently of Trow. Site rendering, engine security fixes, codec support, and some modern Web APIs depend on the provider version available on the device. Trow does not bundle a separate Chromium engine: this keeps the APK and native shell smaller, but engine behavior is tied to the device's WebView provider.
+
+## Browser shell and search
+
+The start page is intentionally blank; search and URL entry happen only in the top address field. The search-provider selector is stored in app preferences and supports Google, Microsoft Bing, Naver, DuckDuckGo, Brave Search, and Ecosia. Website downloads are delegated to Android DownloadManager and written to the public Downloads folder. HTML file inputs are handled by the Android document picker.
+
+The native shell uses translucent solid-color fills and rounded clipping. It does not use continuous blur or animated background effects. One active WebView is kept alive; a multi-WebView tab implementation is deferred because it would increase renderer memory use.
 
 ## Extension compatibility boundary
 
@@ -35,7 +42,7 @@ Android WebView is a renderer, not a Chrome extension host. Trow implements a de
 | Manifest V2/V3 content_scripts | Supported subset |
 | CSS listed by content scripts | Inlined before script execution |
 | Document-start injection | Conditional on WebView provider feature |
-| Late injection fallback | Available, not equivalent to document-start |
+| Late injection fallback | Available at page-finished, not equivalent to document-start |
 | Background pages / service workers | Not supported |
 | Toolbar popup/action | Not supported |
 | Most chrome.* extension APIs | Not supported |

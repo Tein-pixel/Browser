@@ -8,6 +8,8 @@ Trow uses the Android System WebView already provided by the device, so this rep
 - One active WebView; no background service or extra hidden browser engine.
 - No telemetry, auto-sync, continuous shimmer, particles, or full-screen backdrop blur.
 - Solid translucent surfaces with short outlines and rounded corners.
+- A clean empty home page avoids rendering unnecessary text panels or a second search field.
+- Search-provider choice is stored locally; no provider widgets, trackers, or background sync are added.
 
 ## Runtime variables
 
