@@ -61,7 +61,13 @@ jobs:
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "package: name='com.browser.trow'"
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -F "sdkVersion:'29'"
           sha256sum "$APK" | tee app-debug.apk.sha256
-          keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep "SHA256:" | tee debug-signing-cert.sha256
+          STORE_SHA="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | awk -F'SHA256: ' '/SHA256:/{print $2; exit}' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" | tee apk-signing-cert.txt
+          APK_SHA="$(awk -F': ' '/Signer #1 certificate SHA-256 digest:/{print $2; exit}' apk-signing-cert.txt | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          test -n "$STORE_SHA"
+          test -n "$APK_SHA"
+          test "$STORE_SHA" = "$APK_SHA"
+          printf 'SHA256: %s\\n' "$STORE_SHA" | tee debug-signing-cert.sha256
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -70,5 +76,6 @@ jobs:
             app/build/outputs/apk/debug/app-debug.apk
             app-debug.apk.sha256
             debug-signing-cert.sha256
+            apk-signing-cert.txt
           if-no-files-found: error
           retention-days: 14
